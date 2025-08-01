@@ -286,7 +286,7 @@ const PageA: React.FC = () => {
                       <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
                       <Bar
                         dataKey="capaian"
-                        fill="hsl(var(--primary))"
+                        fill="#90cdf4"
                         name="Capaian"
                         onClick={(data) => handleAspectClick(data.name)}
                         style={{ cursor: 'pointer' }}
@@ -313,7 +313,7 @@ const PageA: React.FC = () => {
                       <YAxis />
                       <Bar 
                         dataKey="jumlah_parameter" 
-                        fill="hsl(var(--primary))"
+                        fill="#90cdf4"
                         onClick={(data) => handleAspectClick(data.name)}
                         style={{ cursor: 'pointer' }}
                         label={{ position: 'top', formatter: (value: number) => value.toFixed(0) }}
@@ -417,7 +417,7 @@ const PageA: React.FC = () => {
                     <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
                     <Bar
                       dataKey="capaian"
-                      fill="hsl(var(--primary))"
+                      fill="#90cdf4"
                       name="Capaian"
                       onClick={(data) => handleAspectClick(data.name)}
                       style={{ cursor: 'pointer' }}
@@ -442,15 +442,55 @@ const PageA: React.FC = () => {
                       cy="50%"
                       outerRadius={80}
                       dataKey="value"
-                      label={({ name, value }) => {
+                      label={(props) => {
+                        const { name, value, cx, cy, midAngle, outerRadius } = props;
                         const total = penjelasanPieData.reduce((sum, d) => sum + (typeof d.value === 'number' ? d.value : 0), 0);
                         const percent = total > 0 ? (value / total) * 100 : 0;
-                        return `${name}: ${value} aspek (${percent.toFixed(1)}%)`;
+                        const aspekList = level3Data
+                          .filter(row => row.Penjelasan === name)
+                          .map(row => {
+                            const aspek = aspectData.find(a => a.name === row.Section);
+                            return aspek ? aspek.romanNumeral : null;
+                          })
+                          .filter(Boolean);
+                        // Mapping warna sesuai permintaan user
+                        const colorMap = {
+                          'Sangat Baik': '#3ac253ff', // hijau
+                          'Baik': '#3b82f6',        // biru
+                          'Cukup Baik': '#facc15',  // kuning
+                          'Kurang Baik': '#f97316', // oranye
+                          'Perlu Perbaikan': '#db5858ff' // merah
+                        };
+                        const labelColor = colorMap[name] || '#d1d5db';
+                        // Geser label lebih jauh dari lingkaran
+                        const RADIAN = Math.PI / 180;
+                        const offset = 80; // jarak label dari lingkaran, diperbesar agar lebih jauh
+                        const radius = (outerRadius || 80) + offset;
+                        const labelX = cx + radius * Math.cos(-midAngle * RADIAN);
+                        const labelY = cy + radius * Math.sin(-midAngle * RADIAN);
+                        return (
+                          <text x={labelX} y={labelY} textAnchor="middle" fill={labelColor} fontSize={14}>
+                            <tspan x={labelX} dy="0">{`${name} (${percent.toFixed(1)}%)`}</tspan>
+                            <tspan x={labelX} dy="18">{`Aspek ${aspekList.join(', ')}`}</tspan>
+                          </text>
+                        );
                       }}
                     >
-                      {penjelasanPieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={`hsl(var(--chart-${(index % 5) + 1}))`} />
-                      ))}
+                      {penjelasanPieData.map((entry, index) => {
+                        // Mapping warna sesuai permintaan user
+                        // Sangat Baik: hijau, Baik: biru, Cukup Baik: kuning, Kurang Baik: oranye, Perlu Perbaikan: merah
+                        const colorMap: Record<string, string> = {
+                          'Sangat Baik': '#3ac253ff', // hijau
+                          'Baik': '#3b82f6',        // biru
+                          'Cukup Baik': '#facc15',  // kuning
+                          'Kurang Baik': '#f97316', // oranye
+                          'Perlu Perbaikan': '#db5858ff' // merah
+                        };
+                        const color = colorMap[entry.name] || '#d1d5db'; // fallback abu-abu jika tidak ada mapping
+                        return (
+                          <Cell key={`cell-${index}`} fill={color} />
+                        );
+                      })}
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>

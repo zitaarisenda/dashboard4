@@ -1,4 +1,14 @@
 import React from 'react';
+
+// Mapping warna untuk setiap aspek (I-VI)
+const aspekColorMap: Record<string, string> = {
+  I: '#9EDDFF',
+  II: '#80C4E9',
+  III: 'rgba(123, 211, 234, 1)',
+  IV: '#578FCA',
+  V: '#3674B5',
+  VI: '#638889',
+};
 import { ProcessedGCGData } from '@/types/gcg';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -106,7 +116,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick }) => {
                       {/* Kotak area batang dan label tahun, seluruh area bisa diklik */}
                       <div
                         className={`relative flex flex-col items-center justify-end rounded-lg bg-background transition-shadow ${hoveredBar === yearData.year ? 'shadow-2xl' : ''}`}
-                        style={{ height: `${chartHeight + 36}px`, width: '100px', cursor: 'pointer', marginBottom: '4px' }}
+                        style={{ height: `${chartHeight + 60}px`, width: '100px', cursor: 'pointer', marginBottom: '4px' }}
                         onClick={(e) => {
                           handleBarClick(e, yearData);
                           onBarClick && onBarClick(yearData.year.toString());
@@ -115,12 +125,11 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick }) => {
                         onMouseLeave={() => setHoveredBar(null)}
                       >
                         {/* Batang bar sebenarnya */}
-                        <div style={{height: `${barHeight}px`, width: '80px', position: 'absolute', bottom: '36px', left: '50%', transform: 'translateX(-50%)', boxShadow: hoveredBar === yearData.year ? '0 8px 32px 0 rgba(0,0,0,0.25)' : undefined, transition: 'box-shadow 0.2s'}}>
+                        <div style={{height: `${barHeight}px`, width: '80px', position: 'absolute', bottom: '60px', left: '50%', transform: 'translateX(-50%)', boxShadow: hoveredBar === yearData.year ? '0 8px 32px 0 rgba(0,0,0,0.25)' : undefined, transition: 'box-shadow 0.2s'}}>
                           {/* Sections */}
                           {yearData.sections.map((section, sectionIndex) => {
-                            // Aspek VI warna lebih mencolok
-                            let sectionColor = section.color;
-                            if (section.romanNumeral === 'VI') sectionColor = '#FF3B3B';
+                            // Gunakan aspekColorMap agar warna aspek bisa diatur
+                            const sectionColor = aspekColorMap[section.romanNumeral] || section.color;
                             // Section stacking: proportional to section.height/totalScore, but scaled to barHeight
                             const sectionHeight = (section.height / yearData.totalScore) * barHeight;
                             const bottomOffset = yearData.sections
@@ -163,9 +172,15 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick }) => {
                             <div className="text-foreground">{yearData.totalScore.toFixed(1)}</div>
                           </div>
                         </div>
-                        {/* Label tahun di bawah batang, dalam kotak */}
-                        <div className="absolute bottom-0 left-0 w-full h-9 flex items-center justify-center text-sm font-medium text-center bg-background rounded-b-lg">
-                          {yearData.year}
+                        {/* Label tahun dan keterangan di bawah batang, dalam kotak */}
+                        <div className="absolute bottom-0 left-0 w-full flex flex-col items-center justify-center text-center bg-background rounded-b-lg py-1" style={{minHeight: 60}}>
+                          <div className="text-sm font-medium">{yearData.year}</div>
+                          {yearData.penilai && (
+                            <div className="text-[11px] text-muted-foreground leading-tight">{yearData.penilai}</div>
+                          )}
+                          {yearData.penjelasan && (
+                            <div className="text-[11px] text-muted-foreground leading-tight">{yearData.penjelasan}</div>
+                          )}
                         </div>
                       </div>
                     </div>

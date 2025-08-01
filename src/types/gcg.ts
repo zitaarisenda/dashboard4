@@ -18,6 +18,7 @@ export interface ProcessedGCGData {
   sections: SectionData[];
   hasLevel2Data: boolean;
   penilai?: string;
+  penjelasan?: string;
 }
 
 export interface SectionData {

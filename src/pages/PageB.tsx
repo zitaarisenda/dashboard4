@@ -138,7 +138,7 @@ const PageB: React.FC = () => {
                     <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
                     <Bar
                       dataKey="capaian"
-                      fill="hsl(var(--primary))"
+                      fill="#90cdf4"
                       name="Capaian"
                       label={{ position: 'top', formatter: (value: number) => Number.isInteger(value) ? value : value.toFixed(1) }}
                     />
@@ -168,7 +168,7 @@ const PageB: React.FC = () => {
                     <YAxis />
                     <Bar 
                       dataKey="jumlah_parameter" 
-                      fill="hsl(var(--primary))"
+                      fill="#90cdf4"
                       name="Jumlah Parameter"
                       label={{ position: 'top', formatter: (value: number) => value }}
                     />
