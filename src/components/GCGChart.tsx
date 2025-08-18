@@ -208,15 +208,13 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
                 }
                 return labels;
               })()}
-              {/* Bar dan label tahun */}
+              {/* Bar dulu */}
               {data.map((yearData, index) => {
                 const x = (index * (barWidth + barGap));
                 const y = getY(yearData.totalScore);
                 const barH = barAreaHeight - y;
-                const r = 10; // radius lengkung atas
-                // Path: sudut atas rounded, bawah lancip
+                const r = 10;
                 const path = `M0,${y + r} Q0,${y} ${r},${y} H${barWidth - r} Q${barWidth},${y} ${barWidth},${y + r} V${y + barH} H0 Z`;
-                // Posisi label X di bawah barAreaHeight, beri jarak antar label
                 const yearLabelY = barAreaHeight + 20;
                 const penilaiLabelY = barAreaHeight + 36;
                 const penjelasanLabelY = barAreaHeight + 44;
@@ -227,9 +225,6 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
                       fill="#90cdf4"
                       className="opacity-90 hover:opacity-100 transition-opacity"
                     />
-                    <text x={barWidth / 2} y={y - 8} textAnchor="middle" fontSize="12" fill="#333" fontWeight="bold">
-                      {yearData.totalScore.toFixed(2)}
-                    </text>
                     {/* Label tahun */}
                     <text x={barWidth / 2} y={yearLabelY} textAnchor="middle" fontSize="14" fill="#666">
                       {yearData.year}
@@ -260,10 +255,10 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
                   </g>
                 );
               })}
-              {/* Polyline dan titik */}
+              {/* Polyline (line) di atas bar */}
               <polyline
                 fill="none"
-                stroke="#6ba2ddff"
+                stroke="#6ba2dd80"
                 strokeWidth="2.5"
                 points={points.replace(/NaN/g, '0')}
               />
@@ -271,6 +266,16 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
                 const x = (index * (barWidth + barGap)) + (barWidth / 2);
                 const y = getY(yearData.totalScore);
                 return <circle key={yearData.year} cx={x} cy={y} r="4" fill="#4660a7ff" />;
+              })}
+              {/* Label skor di atas bar */}
+              {data.map((yearData, index) => {
+                const x = (index * (barWidth + barGap)) + (barWidth / 2);
+                const y = getY(yearData.totalScore);
+                return (
+                  <text key={yearData.year + '-score'} x={x} y={y - 8} textAnchor="middle" fontSize="12" fill="#333" fontWeight="bold">
+                    {yearData.totalScore.toFixed(2)}
+                  </text>
+                );
               })}
             </g>
           </svg>
