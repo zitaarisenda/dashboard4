@@ -363,10 +363,11 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
     return years;
   }, [data]);
 
-  // Default filter: semua tahun
+  // Default filter: 9 tahun terakhir
   React.useEffect(() => {
     if (!yearFilter && allYears.length > 0) {
-      setYearFilter({ start: allYears[0], end: allYears[allYears.length - 1] });
+      const last9 = allYears.slice(-9);
+      setYearFilter({ start: last9[0], end: last9[last9.length - 1] });
     }
   }, [allYears, yearFilter]);
 
