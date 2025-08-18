@@ -296,16 +296,17 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
             const sortedSections = [...selectedData.sections].sort((a, b) => romanOrder.indexOf(a.romanNumeral) - romanOrder.indexOf(b.romanNumeral));
             return (
               <div className="w-full flex justify-center mt-2">
-                <div className="max-w-[580px] w-full">
+                <div className="max-w-[900px] w-full">
             <Card className="w-full">
                     <CardContent className="p-2">
                       {selectedYear && (
                         <div className="mb-2 text-base font-semibold text-gray-500 text-center">Tahun Buku {selectedYear}</div>
                       )}
-              <table className="min-w-[340px] max-w-[540px] w-full text-xs bg-white overflow-hidden">
+              <table className="min-w-[340px] w-full text-xs bg-white overflow-hidden">
                         <thead>
                           <tr className="bg-blue-100 text-blue-900">
                             <th className="px-4 py-3 font-semibold">Aspek</th>
+                            <th className="px-4 py-3 font-semibold">Deskripsi</th>
                             <th className="px-4 py-3 font-semibold">Bobot</th>
                             <th className="px-4 py-3 font-semibold">Skor</th>
                             <th className="px-4 py-3 font-semibold">Capaian</th>
@@ -314,15 +315,24 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
                         </thead>
                         <tbody>
                           {sortedSections.map(section => {
+                            // Ambil penjelasan (Level 3)
                             const penjelasanRow = inputData.find(row =>
                               Number(row.Tahun) === selectedYear &&
                               String(row.Section) === section.romanNumeral &&
                               Number(row.Level) === 3
                             );
                             const penjelasan = penjelasanRow?.Penjelasan ?? '-';
+                            // Ambil deskripsi (Level 1)
+                            const deskripsiRow = inputData.find(row =>
+                              Number(row.Tahun) === selectedYear &&
+                              String(row.Section) === section.romanNumeral &&
+                              Number(row.Level) === 1
+                            );
+                            const deskripsi = deskripsiRow?.Deskripsi ?? '-';
                             return (
                               <tr key={section.romanNumeral} className="hover:bg-blue-50 transition">
                                 <td className="px-4 py-2 font-bold text-center text-blue-800 align-middle">{section.romanNumeral}</td>
+                                <td className="px-4 py-2 align-middle max-w-[220px] whitespace-pre-line text-center">{deskripsi}</td>
                                 <td className="px-4 py-2 text-center align-middle">{section.bobot !== undefined ? formatNum(section.bobot) : '-'}</td>
                                 <td className="px-4 py-2 text-center align-middle">{section.skor !== undefined ? formatNum(section.skor) : '-'}</td>
                                 <td className="px-4 py-2 text-center align-middle">{section.capaian !== undefined ? formatNum(section.capaian) : '-'}</td>
@@ -673,73 +683,72 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
           {/* Area deskripsi aspek split 3 kolom: kiri, tengah, kanan (tabel kosong) */}
           <div className="mt-10 pl-11 pr-11 py-4 w-full rounded-lg">
             <div className="flex flex-row w-full gap-0">
-              {/* Gabung 6 aspek dalam satu kotak besar */}
-              {/* Kiri: aspek 1-3 */}
-              <div className="flex-[1.5] flex flex-col gap-2 items-end pr-0 bg-blue-50/10">
-                {[
-                  { roman: 'I', desc: 'Komitmen terhadap penerapan tata kelola perusahaan yang baik secara berkelanjutan' },
-                  { roman: 'II', desc: 'Pemegang saham dan RUPS/pemilik modal' },
-                  { roman: 'III', desc: 'Dewan komisaris/dewan pengawas' },
-                ].map(({ roman, desc }) => {
-                  let sum = 0, count = 0;
-                  filteredData.forEach(yearData => {
-                    const section = yearData.sections.find(s => s.romanNumeral === roman);
-                    if (section && typeof section.capaian === 'number') {
-                      sum += section.capaian;
-                      count++;
-                    }
-                  });
-                  const avg = count > 0 ? sum / count : 0;
-                  return (
-                    <div key={roman} className="flex flex-row items-center min-h-[80px] p-2 gap-2 w-full ml-10 bg-white">
-                      <div className="flex-shrink-0 flex items-center justify-center">
-                        <DonutChart value={avg} color={aspekColorMap[roman]} size={35} />
-                      </div>
-                      <div className="flex flex-col justify-center pl-1">
-                        <div className="flex items-center mb-0.5">
-                          <span style={{ display: 'inline-block', width: 12, height: 12, background: aspekColorMap[roman], borderRadius: 3, border: '1px solid #ccc', marginRight: 6 }}></span>
-                          <span className="font-semibold text-foreground text-xs">Aspek {roman}</span>
+              {/* Kiri: semua DonutChart aspek I-VI, 2/5 width */}
+              <div className="basis-[40%] flex flex-col gap-2 items-end pr-0 bg-blue-50/10">
+                {/* Judul rata-rata capaian tahun */}
+                <div className="w-full text-left text-base font-semibold text-blue-900 mb-2 pl-2">
+                  Rata-Rata Capaian Tahun {yearFilter?.start === yearFilter?.end ? yearFilter?.start : `${yearFilter?.start} - ${yearFilter?.end}`}
+                </div>
+                {/* DonutChart 2 banjar: kiri 3, kanan 3 */}
+                <div className="flex flex-row w-full gap-2 items-center justify-center">
+                  {/* Kiri: 3 aspek pertama */}
+                  <div className="flex flex-col gap-2 flex-1">
+                    {['I', 'II', 'III'].map((roman) => {
+                      let sum = 0, count = 0;
+                      filteredData.forEach(yearData => {
+                        const section = yearData.sections.find(s => s.romanNumeral === roman);
+                        if (section && typeof section.capaian === 'number') {
+                          sum += section.capaian;
+                          count++;
+                        }
+                      });
+                      const avg = count > 0 ? sum / count : 0;
+                      return (
+                        <div key={roman} className="flex flex-row items-center min-h-[80px] p-2 gap-2 w-full bg-white">
+                          <div className="flex-shrink-0 flex items-center justify-center">
+                            <DonutChart value={avg} color={aspekColorMap[roman]} size={35} />
+                          </div>
+                          <div className="flex flex-col justify-center pl-1">
+                            <div className="flex items-center mb-0.5">
+                              <span style={{ display: 'inline-block', width: 12, height: 12, background: aspekColorMap[roman], borderRadius: 3, border: '1px solid #ccc', marginRight: 6 }}></span>
+                              <span className="font-semibold text-foreground text-xs">Aspek {roman}</span>
+                            </div>
+                          </div>
                         </div>
-                        <span className="block text-[12px] text-muted-foreground leading-tight w-full">{desc}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              {/* Tengah: aspek 4-6 */}
-              <div className="flex-[1.5] flex flex-col gap-2 items-start bg-blue-50/10">
-                {[
-                  { roman: 'IV', desc: 'Direksi' },
-                  { roman: 'V', desc: 'Pengungkapan informasi dan transparansi' },
-                  { roman: 'VI', desc: 'Aspek Lainnya' },
-                ].map(({ roman, desc }) => {
-                  let sum = 0, count = 0;
-                  filteredData.forEach(yearData => {
-                    const section = yearData.sections.find(s => s.romanNumeral === roman);
-                    if (section && typeof section.capaian === 'number') {
-                      sum += section.capaian;
-                      count++;
-                    }
-                  });
-                  const avg = count > 0 ? sum / count : 0;
-                  return (
-                    <div key={roman} className="flex flex-row items-center min-h-[80px] p-2 gap-2 w-full ml-4 bg-white">
-                      <div className="flex-shrink-0 flex items-center justify-center">
-                        <DonutChart value={avg} color={aspekColorMap[roman]} size={35} />
-                      </div>
-                      <div className="flex flex-col justify-center pl-1">
-                        <div className="flex items-center mb-0.5">
-                          <span style={{ display: 'inline-block', width: 12, height: 12, background: aspekColorMap[roman], borderRadius: 3, border: '1px solid #ccc', marginRight: 6 }}></span>
-                          <span className="font-semibold text-foreground text-xs">Aspek {roman}</span>
+                      );
+                    })}
+                  </div>
+                  {/* Kanan: 3 aspek berikutnya */}
+                  <div className="flex flex-col gap-2 flex-1">
+                    {['IV', 'V', 'VI'].map((roman) => {
+                      let sum = 0, count = 0;
+                      filteredData.forEach(yearData => {
+                        const section = yearData.sections.find(s => s.romanNumeral === roman);
+                        if (section && typeof section.capaian === 'number') {
+                          sum += section.capaian;
+                          count++;
+                        }
+                      });
+                      const avg = count > 0 ? sum / count : 0;
+                      return (
+                        <div key={roman} className="flex flex-row items-center min-h-[80px] p-2 gap-2 w-full bg-white">
+                          <div className="flex-shrink-0 flex items-center justify-center">
+                            <DonutChart value={avg} color={aspekColorMap[roman]} size={35} />
+                          </div>
+                          <div className="flex flex-col justify-center pl-1">
+                            <div className="flex items-center mb-0.5">
+                              <span style={{ display: 'inline-block', width: 12, height: 12, background: aspekColorMap[roman], borderRadius: 3, border: '1px solid #ccc', marginRight: 6 }}></span>
+                              <span className="font-semibold text-foreground text-xs">Aspek {roman}</span>
+                            </div>
+                          </div>
                         </div>
-                        <span className="block text-[12px] text-muted-foreground leading-tight w-full">{desc}</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
-              {/* Kanan: tabel aspek tahun terpilih */}
-              <div className="flex-[2] flex flex-col items-center justify-center min-h-[240px] bg-blue-50/10">
+              {/* Tengah+Kanan: tabel aspek tahun terpilih, 3/5 width */}
+              <div className="basis-[60%] flex flex-col items-center justify-center min-h-[240px] bg-blue-50/10">
                 {selectedYear ? (
                   (() => {
                     const selectedData = data.find(d => d.year === selectedYear);
@@ -760,10 +769,11 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                             {selectedYear && (
                               <div className="mb-2 text-base font-semibold text-gray-500 drop-shadow-sm text-center">Tahun Buku {selectedYear}</div>
                             )}
-                            <table className="min-w-[340px] max-w-[540px] w-full text-xs bg-white overflow-hidden">
+                            <table className="min-w-[340px] w-full text-xs bg-white overflow-hidden">
                               <thead>
                                 <tr className="bg-blue-100 text-blue-900">
                                   <th className="px-4 py-3 font-semibold">Aspek</th>
+                                  <th className="px-4 py-3 font-semibold">Deskripsi</th>
                                   <th className="px-4 py-3 font-semibold">Bobot</th>
                                   <th className="px-4 py-3 font-semibold">Skor</th>
                                   <th className="px-4 py-3 font-semibold">Capaian</th>
@@ -772,13 +782,20 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                               </thead>
                               <tbody>
                                 {sortedSections.map(section => {
-                                  // Cari penjelasan dari inputData
+                                  // Cari penjelasan dari inputData (Level 3)
                                   const penjelasanRow = inputData.find(row =>
                                     Number(row.Tahun) === selectedYear &&
                                     String(row.Section) === section.romanNumeral &&
                                     Number(row.Level) === 3
                                   );
                                   const penjelasan = penjelasanRow?.Penjelasan ?? '-';
+                                  // Cari deskripsi dari inputData (Level 1)
+                                  const deskripsiRow = inputData.find(row =>
+                                    Number(row.Tahun) === selectedYear &&
+                                    String(row.Section) === section.romanNumeral &&
+                                    Number(row.Level) === 1
+                                  );
+                                  const deskripsi = deskripsiRow?.Deskripsi ?? '-';
                                   // Format angka: integer tanpa koma, desimal max 3 digit tanpa trailing zero
                                   const formatNum = (num: any) => {
                                     if (num === undefined || num === null) return '-';
@@ -790,6 +807,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                   return (
                                     <tr key={section.romanNumeral} className="hover:bg-blue-50 transition">
                                       <td className="px-4 py-2 font-bold text-center text-blue-800 align-middle">{section.romanNumeral}</td>
+                                      <td className="px-4 py-2 align-middle max-w-[220px] whitespace-pre-line text-center">{deskripsi}</td>
                                       <td className="px-4 py-2 text-center align-middle">{section.bobot !== undefined ? formatNum(section.bobot) : '-'}</td>
                                       <td className="px-4 py-2 text-center align-middle">{section.skor !== undefined ? formatNum(section.skor) : '-'}</td>
                                       <td className="px-4 py-2 text-center align-middle">{section.capaian !== undefined ? formatNum(section.capaian) : '-'}</td>
