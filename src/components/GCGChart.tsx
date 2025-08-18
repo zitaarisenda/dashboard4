@@ -354,6 +354,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
   const [hovered, setHovered] = React.useState<{year:number, section:string}|null>(null);
   const [hoveredBar, setHoveredBar] = React.useState<number|null>(null);
   const [selectedYear, setSelectedYear] = React.useState<number|null>(null);
+  const [selectedSection, setSelectedSection] = React.useState<{year: number, section: string} | null>(null);
   const [yearFilter, setYearFilter] = React.useState<{start: number, end: number} | null>(null);
   const navigate = useNavigate();
 
@@ -414,11 +415,18 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
 
   // Batang tahun hanya bisa diklik jika ada Level 2, atau jika tidak ada Level 2 aspek tidak bisa diklik
   const handleBarClick = (e: React.MouseEvent, yearData: ProcessedGCGData) => {
-  e.stopPropagation();
-  setSelectedYear(yearData.year);
+    e.stopPropagation();
+    setSelectedYear(yearData.year);
+    setSelectedSection(null);
   };
 
-  const handleSectionClick = (e: React.MouseEvent, yearData: ProcessedGCGData, section: string) => {
+  const handleSectionClick = (e: React.MouseEvent, year: number, section: string) => {
+    e.stopPropagation();
+    setSelectedYear(year);
+    setSelectedSection({ year, section });
+  };
+
+  const handleSectionLinkClick = (e: React.MouseEvent, yearData: ProcessedGCGData, section: string) => {
     e.stopPropagation();
     if (hasLevel2(yearData)) {
       navigate(`/page-b?year=${yearData.year}&section=${section}`);
@@ -577,7 +585,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                 key={yearData.year}
                                 className="flex flex-col items-center h-full cursor-pointer group"
                                 style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px` }}
-                                onClick={() => setSelectedYear(yearData.year)}
+                                onClick={(e) => handleBarClick(e, yearData)}
                               >
                                 <div className="relative w-full h-[240px] transition group-hover:scale-[1.03] group-hover:bg-blue-50/40 rounded-lg" style={{ gap: `${barGap ?? defaultBarGap}px` }}>
                                   {[...yearData.sections].reverse().map((section, sectionIdx) => {
@@ -591,7 +599,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                     const zeroY = 200;
                                     const barX = (yearData.sections.length - 1 - sectionIdx) * ((barWidth ?? defaultBarWidth) + (barGap ?? defaultBarGap));
                                     return (
-                                      <div key={section.name} style={{ position: 'absolute', left: barX, width: `${barWidth ?? defaultBarWidth}px`, height: '200px' }}>
+                                      <div key={section.name} style={{ position: 'absolute', left: barX, width: `${barWidth ?? defaultBarWidth}px`, height: '200px', cursor: 'pointer' }} onClick={(e) => handleSectionClick(e, yearData.year, section.romanNumeral)}>
                                         <div
                                           className={`rounded ${isNeg ? 'bg-red-500' : ''}`}
                                           style={{
@@ -693,7 +701,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                 </div>
               </div>
               {/* Tengah+Kanan: tabel aspek tahun terpilih, 3/5 width */}
-              <div className="basis-[60%] flex flex-col items-center justify-center min-h-[240px] bg-blue-50/10">
+              <div className="basis-[60%] flex flex-col items-center justify-start min-h-[240px] bg-blue-50/10">
                 {selectedYear ? (
                   (() => {
                     const selectedData = data.find(d => d.year === selectedYear);
@@ -749,7 +757,16 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                     return n.toFixed(3).replace(/\.0+$|([1-9])0+$/g, '$1').replace(/\.$/, '');
                                   };
                                   return (
-                                    <tr key={section.romanNumeral} className="hover:bg-blue-50 transition">
+                                    <tr 
+                                  key={section.romanNumeral} 
+                                  className={`hover:bg-blue-50 transition ${
+                                    selectedSection &&
+                                    selectedSection.year === selectedYear &&
+                                    selectedSection.section === section.romanNumeral
+                                      ? 'bg-blue-200'
+                                      : ''
+                                  }`}>
+
                                       <td className="px-4 py-1.5 font-bold text-center text-blue-800 align-middle">{section.romanNumeral}</td>
                                       <td className="px-4 py-1.5 align-middle max-w-[220px] whitespace-pre-line text-center">{deskripsi}</td>
                                       <td className="px-4 py-1.5 text-center align-middle">{section.bobot !== undefined ? formatNum(section.bobot) : '-'}</td>
