@@ -1,6 +1,6 @@
 import { GCGData, ProcessedGCGData, SectionData } from '@/types/gcg';
 
-const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
 
 const generateAspekColors = (count: number): string[] => {
   const existingColors = [
@@ -60,7 +60,7 @@ export const processGCGData = (data: GCGData[]): ProcessedGCGData[] => {
       level3Rows
         .map(row => row.Section)
         .filter(section => section && section.trim() !== '')
-    )].sort().reverse();
+    )].sort((a, b) => romanNumerals.indexOf(a) - romanNumerals.indexOf(b));
     
     const aspekColors = generateAspekColors(uniqueSections.length);
     
@@ -83,10 +83,10 @@ export const processGCGData = (data: GCGData[]): ProcessedGCGData[] => {
       
       return {
         name: sectionName,
-        romanNumeral: romanNumerals[uniqueSections.length - 1 - index] || `${uniqueSections.length - index}`,
+        romanNumeral: sectionName,
         capaian,
         height,
-        color: aspekColors[(uniqueSections.length - 1 - index) % aspekColors.length],
+        color: aspekColors[index % aspekColors.length],
         bobot,
         skor,
         jumlah_parameter

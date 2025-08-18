@@ -50,6 +50,8 @@ import { ProcessedGCGData } from '@/types/gcg';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 
+const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+
 // Konstanta padding vertikal chart (untuk sumbu Y dan paddingTop bar container)
 const CHART_VERTICAL_PADDING = 20; // px
 
@@ -278,7 +280,7 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
           (() => {
             const selectedData = data.find(d => d.year === selectedYear);
             if (!selectedData) return null;
-            const sortedSections = [...selectedData.sections].sort((a, b) => a.romanNumeral.localeCompare(b.romanNumeral));
+            const sortedSections = [...selectedData.sections].sort((a, b) => romanNumerals.indexOf(a.romanNumeral) - romanNumerals.indexOf(b.romanNumeral));
             return (
               <div className="w-full flex justify-center mt-2">
                 <div className="max-w-[900px] w-full">
@@ -569,7 +571,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                 onClick={() => setSelectedYear(yearData.year)}
                               >
                                 <div className="relative w-full h-[240px] transition group-hover:scale-[1.03] group-hover:bg-blue-50/40 rounded-lg" style={{ gap: `${barGap ?? defaultBarGap}px` }}>
-                                  {[...yearData.sections].map((section, sectionIdx) => {
+                                  {[...yearData.sections].reverse().map((section, sectionIdx) => {
                                     const sectionColor = section.color;
                                     let capaian = section.capaian;
                                     if (capaian === 0) capaian = 0.1;
@@ -653,7 +655,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                 {/* DonutChart: 2 kolom dinamis */}
                 <div className="grid grid-cols-2 w-full gap-2 items-center justify-center">
                   {(() => {
-                    const allRomanNumerals = [...new Set(filteredData.flatMap(d => d.sections.map(s => s.romanNumeral)))].sort();
+                    const allRomanNumerals = [...new Set(filteredData.flatMap(d => d.sections.map(s => s.romanNumeral)))].sort((a, b) => romanNumerals.indexOf(a) - romanNumerals.indexOf(b));
                     return allRomanNumerals.map((roman) => {
                       let sum = 0, count = 0;
                       filteredData.forEach(yearData => {
@@ -694,7 +696,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                       if (raw) inputData = JSON.parse(raw);
                     } catch {}
                     // Sort so Aspek I is always at the top, then II, III, IV, V, VI
-                    const sortedSections = [...selectedData.sections].sort((a, b) => a.romanNumeral.localeCompare(b.romanNumeral));
+                    const sortedSections = [...selectedData.sections].sort((a, b) => romanNumerals.indexOf(a.romanNumeral) - romanNumerals.indexOf(b.romanNumeral));
                     return (
                       <div className="overflow-x-auto w-full flex flex-col items-center justify-center mb-2">
                         <Card className="w-full">
