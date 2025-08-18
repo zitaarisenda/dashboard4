@@ -46,16 +46,6 @@ const DonutChart: React.FC<{ value: number; color: string; size?: number }> = ({
 };
 import React from 'react';
 
-// Mapping warna untuk setiap aspek (I-VI)
-const aspekColorMap: Record<string, string> = {
-  I: '#cab89aff',
-  II: '#fcbe62ff',
-  III: '#B4EBE6',
-  IV: '#ACE1AF',
-  V: '#88AB8E',
-  VI: '#c5d8d2ff',
-};
-
 import { ProcessedGCGData } from '@/types/gcg';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -117,7 +107,6 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
 
   // Tabel aspek untuk tahun terakhir (atau bisa diubah sesuai kebutuhan)
   const [selectedYear, setSelectedYear] = React.useState<number|null>(null);
-  const romanOrder = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   // Ambil data input asli dari localStorage
   let inputData: any[] = [];
   try {
@@ -289,7 +278,7 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
           (() => {
             const selectedData = data.find(d => d.year === selectedYear);
             if (!selectedData) return null;
-            const sortedSections = [...selectedData.sections].sort((a, b) => romanOrder.indexOf(a.romanNumeral) - romanOrder.indexOf(b.romanNumeral));
+            const sortedSections = [...selectedData.sections].sort((a, b) => a.romanNumeral.localeCompare(b.romanNumeral));
             return (
               <div className="w-full flex justify-center mt-2">
                 <div className="max-w-[900px] w-full">
@@ -526,16 +515,17 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                         <div
                           key={yearData.year}
                           className="flex flex-col items-center h-full cursor-pointer group"
-                          style={{ minWidth: `${(barWidth ?? defaultBarWidth) * 6 + (barGap ?? defaultBarGap) * 5}px` }}
+                          style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px` }}
                           onClick={() => setSelectedYear(yearData.year)}
                         >
                           {/* 6 bar per tahun berjajar ke samping */}
                           <div className="relative w-full h-[240px] transition group-hover:scale-[1.03] group-hover:bg-blue-50/40 rounded-lg" style={{ gap: `${barGap ?? defaultBarGap}px` }}>
                             {[...yearData.sections].map((section, sectionIdx) => {
-                              const sectionColor = aspekColorMap[section.romanNumeral] || section.color;
+                              const sectionColor = section.color;
                               let capaian = section.capaian;
                               if (capaian === 0) capaian = 0.1;
-                              const isNeg = section.romanNumeral === 'VI' && capaian < 0;
+                              const allRomanNumerals = [...new Set(yearData.sections.map(s => s.romanNumeral))].sort();
+                              const isNeg = section.romanNumeral === allRomanNumerals[allRomanNumerals.length - 1] && capaian < 0;
                               const barHeight = (capaian / 100) * 200;
                               const capaianLabel = String(section.capaian).split('.')[0];
                               const zeroY = 200;
@@ -649,15 +639,16 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                 <div
                                   key={yearData.year}
                                   className="flex flex-col items-center h-full cursor-pointer group"
-                                  style={{ minWidth: `${(barWidth ?? defaultBarWidth) * 6 + (barGap ?? defaultBarGap) * 5}px` }}
+                                  style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px` }}
                                   onClick={() => setSelectedYear(yearData.year)}
                                 >
                                   <div className="relative w-full h-[240px] transition group-hover:scale-[1.03] group-hover:bg-blue-50/40 rounded-lg" style={{ gap: `${barGap ?? defaultBarGap}px` }}>
                                     {[...yearData.sections].map((section, sectionIdx) => {
-                                      const sectionColor = aspekColorMap[section.romanNumeral] || section.color;
+                                      const sectionColor = section.color;
                                       let capaian = section.capaian;
                                       if (capaian === 0) capaian = 0.1;
-                                      const isNeg = section.romanNumeral === 'VI' && capaian < 0;
+                                      const allRomanNumerals = [...new Set(yearData.sections.map(s => s.romanNumeral))].sort();
+                              const isNeg = section.romanNumeral === allRomanNumerals[allRomanNumerals.length - 1] && capaian < 0;
                                       const barHeight = (capaian / 100) * 200;
                                       const capaianLabel = String(section.capaian).split('.')[0];
                                       const zeroY = 200;
@@ -768,11 +759,11 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                 <div className="w-full text-left text-base font-semibold text-gray-600 mb-2 pl-2">
                   Rata-Rata Capaian Tahun {yearFilter?.start === yearFilter?.end ? yearFilter?.start : `${yearFilter?.start} - ${yearFilter?.end}`}
                 </div>
-                {/* DonutChart 2 banjar: kiri 3, kanan 3 */}
-                <div className="flex flex-row w-full gap-2 items-center justify-center">
-                  {/* Kiri: 3 aspek pertama */}
-                  <div className="flex flex-col gap-0.5 flex-1">
-                    {['I', 'II', 'III'].map((roman) => {
+                {/* DonutChart: 2 kolom dinamis */}
+                <div className="grid grid-cols-2 w-full gap-2 items-center justify-center">
+                  {(() => {
+                    const allRomanNumerals = [...new Set(filteredData.flatMap(d => d.sections.map(s => s.romanNumeral)))].sort();
+                    return allRomanNumerals.map((roman) => {
                       let sum = 0, count = 0;
                       filteredData.forEach(yearData => {
                         const section = yearData.sections.find(s => s.romanNumeral === roman);
@@ -782,10 +773,11 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                         }
                       });
                       const avg = count > 0 ? sum / count : 0;
+                      const color = filteredData[0]?.sections.find(s => s.romanNumeral === roman)?.color || '#ccc';
                       return (
                         <div key={roman} className="flex flex-row items-center min-h-[80px] p-2 gap-2 w-full bg-white">
                           <div className="flex-shrink-0 flex items-center justify-center">
-                            <DonutChart value={avg} color={aspekColorMap[roman]} size={35} />
+                            <DonutChart value={avg} color={color} size={35} />
                           </div>
                           <div className="flex flex-col justify-center pl-1">
                             <div className="flex items-center mb-0.5">
@@ -794,34 +786,8 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                           </div>
                         </div>
                       );
-                    })}
-                  </div>
-                  {/* Kanan: 3 aspek berikutnya */}
-                  <div className="flex flex-col gap-0.5 flex-1">
-                    {['IV', 'V', 'VI'].map((roman) => {
-                      let sum = 0, count = 0;
-                      filteredData.forEach(yearData => {
-                        const section = yearData.sections.find(s => s.romanNumeral === roman);
-                        if (section && typeof section.capaian === 'number') {
-                          sum += section.capaian;
-                          count++;
-                        }
-                      });
-                      const avg = count > 0 ? sum / count : 0;
-                      return (
-                        <div key={roman} className="flex flex-row items-center min-h-[80px] p-2 gap-2 w-full bg-white">
-                          <div className="flex-shrink-0 flex items-center justify-center">
-                            <DonutChart value={avg} color={aspekColorMap[roman]} size={35} />
-                          </div>
-                          <div className="flex flex-col justify-center pl-1">
-                            <div className="flex items-center mb-0.5">
-                              <span className="font-semibold text-sm" style={{ color: '#4b4c4dff' }}>Aspek {roman}</span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                    });
+                  })()}
                 </div>
               </div>
               {/* Tengah+Kanan: tabel aspek tahun terpilih, 3/5 width */}
@@ -837,8 +803,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                       if (raw) inputData = JSON.parse(raw);
                     } catch {}
                     // Sort so Aspek I is always at the top, then II, III, IV, V, VI
-                    const romanOrder = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-                    const sortedSections = [...selectedData.sections].sort((a, b) => romanOrder.indexOf(a.romanNumeral) - romanOrder.indexOf(b.romanNumeral));
+                    const sortedSections = [...selectedData.sections].sort((a, b) => a.romanNumeral.localeCompare(b.romanNumeral));
                     return (
                       <div className="overflow-x-auto w-full flex flex-col items-center justify-center mb-2">
                         <Card className="w-full">

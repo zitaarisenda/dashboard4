@@ -2,14 +2,28 @@ import { GCGData, ProcessedGCGData, SectionData } from '@/types/gcg';
 
 const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
-const aspekColors = [
-  'hsl(var(--aspek-1))',
-  'hsl(var(--aspek-2))',
-  'hsl(var(--aspek-3))',
-  'hsl(var(--aspek-4))',
-  'hsl(var(--aspek-5))',
-  'hsl(var(--aspek-6))',
-];
+const generateAspekColors = (count: number): string[] => {
+  const existingColors = [
+    '#cab89aff',
+    '#fcbe62ff',
+    '#B4EBE6',
+    '#ACE1AF',
+    '#88AB8E',
+    '#c5d8d2ff',
+  ];
+
+  if (count <= existingColors.length) {
+    return existingColors.slice(0, count);
+  }
+
+  const colors = [...existingColors];
+  const hueStep = 360 / (count - existingColors.length);
+  for (let i = 0; i < count - existingColors.length; i++) {
+    const hue = i * hueStep;
+    colors.push(`hsl(${hue}, 70%, 80%)`);
+  }
+  return colors;
+};
 
 export const processGCGData = (data: GCGData[]): ProcessedGCGData[] => {
   // Group data by year
@@ -47,6 +61,8 @@ export const processGCGData = (data: GCGData[]): ProcessedGCGData[] => {
         .map(row => row.Section)
         .filter(section => section && section.trim() !== '')
     )].sort().reverse();
+    
+    const aspekColors = generateAspekColors(uniqueSections.length);
     
     const totalCapaian = level3Rows.reduce((sum, row) => sum + Math.abs(row.Capaian), 0);
     const baseHeight = 0.07 * totalScore; // 5% of total score
