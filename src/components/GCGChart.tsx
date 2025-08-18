@@ -506,246 +506,137 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
               {/* Bars vertikal: 1 tahun = 6 bar berjajar ke samping */}
               {/* Bar tahun: jika >9 tahun, tampilkan dua baris */}
               {(() => {
-                const n = filteredData.length;
-                if (n <= 9) {
-                  // Satu baris
-                  return (
-                    <div className="flex flex-row items-end justify-center w-full h-[320px] pl-[50px] gap-5" style={{ paddingTop: `${CHART_VERTICAL_PADDING}px` }}>
-                      {filteredData.map((yearData, idx) => (
-                        <div
-                          key={yearData.year}
-                          className="flex flex-col items-center h-full cursor-pointer group"
-                          style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px` }}
-                          onClick={() => setSelectedYear(yearData.year)}
-                        >
-                          {/* 6 bar per tahun berjajar ke samping */}
-                          <div className="relative w-full h-[240px] transition group-hover:scale-[1.03] group-hover:bg-blue-50/40 rounded-lg" style={{ gap: `${barGap ?? defaultBarGap}px` }}>
-                            {[...yearData.sections].map((section, sectionIdx) => {
-                              const sectionColor = section.color;
-                              let capaian = section.capaian;
-                              if (capaian === 0) capaian = 0.1;
-                              const allRomanNumerals = [...new Set(yearData.sections.map(s => s.romanNumeral))].sort();
-                              const isNeg = section.romanNumeral === allRomanNumerals[allRomanNumerals.length - 1] && capaian < 0;
-                              const barHeight = (capaian / 100) * 200;
-                              const capaianLabel = String(section.capaian).split('.')[0];
-                              const zeroY = 200;
-                              const barX = (yearData.sections.length - 1 - sectionIdx) * ((barWidth ?? defaultBarWidth) + (barGap ?? defaultBarGap));
+                const maxAspects = Math.max(...filteredData.map(d => d.sections.length));
+                const yearsPerRow = maxAspects < 7 ? 9 : Math.max(1, 9 - (maxAspects - 6));
+
+                const rows = [];
+                for (let i = 0; i < filteredData.length; i += yearsPerRow) {
+                  rows.push(filteredData.slice(i, i + yearsPerRow));
+                }
+
+                return (
+                  <div className="flex flex-col items-center w-full gap-8" style={{ paddingTop: `${CHART_VERTICAL_PADDING}px` }}>
+                    {rows.map((row, rowIdx) => (
+                      <React.Fragment key={rowIdx}>
+                        {/* Label sumbu Y untuk baris ke-2, absolute di kiri, tidak menggeser grafik */}
+                        {rowIdx > 0 && (
+                          <div style={{
+                            position: 'absolute',
+                            left: 0,
+                            top: 330 * rowIdx + CHART_VERTICAL_PADDING, // tepat di atas baris ke-2
+                            width: '40px',
+                            height: '240px',
+                            zIndex: 2,
+                            pointerEvents: 'none',
+                          }}>
+                            <div style={{
+                              position: 'absolute',
+                              left: -160,
+                              top: '67%',
+                              transform: 'translateY(-50%) rotate(-90deg)',
+                              transformOrigin: 'left top',
+                              width: '100px',
+                              height: '18px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              color: '#64748b',
+                              fontSize: 13,
+                              fontWeight: 500,
+                              letterSpacing: 0.5,
+                              zIndex: 3,
+                              pointerEvents: 'none',
+                              whiteSpace: 'nowrap',
+                            }}>
+                              Capaian(%)
+                            </div>
+                            {[100, 80, 60, 40, 20, 0].map((val, i) => {
+                              const top = CHART_VERTICAL_PADDING + (200 - (val / 100) * 200) - 8;
                               return (
-                                <div key={section.name} style={{ position: 'absolute', left: barX, width: `${barWidth ?? defaultBarWidth}px`, height: '200px' }}>
-                                  <div
-                                    className={`rounded ${isNeg ? 'bg-red-500' : ''}`}
-                                    style={{
-                                      position: 'absolute',
-                                      left: 0,
-                                      width: '100%',
-                                      height: `${Math.abs(barHeight) < 2 ? 2 : Math.abs(barHeight)}px`,
-                                      backgroundColor: sectionColor,
-                                      opacity: 0.9,
-                                      top: barHeight >= 0 ? zeroY - Math.abs(barHeight) : zeroY,
-                                    }}
-                                  >
-                                    <div
-                                      className="absolute left-1/2 -translate-x-1/2"
-                                      style={{ top: '-18px', fontSize: '10px', color: isNeg ? '#c00' : '#222', fontWeight: 600 }}
-                                    >
-                                      {capaianLabel}
-                                    </div>
-                                  </div>
-                                  {/* Label aspek di bawah bar */}
-                                  <div
-                                    style={{
-                                      position: 'absolute',
-                                      left: 0,
-                                      top: 205,
-                                      width: '100%',
-                                      textAlign: 'center',
-                                      fontSize: 10,
-                                      color: '#334155',
-                                      fontWeight: 500,
-                                      letterSpacing: 1,
-                                      userSelect: 'none',
-                                    }}
-                                  >
-                                    {section.romanNumeral}
-                                  </div>
+                                <div key={val} style={{ position: 'absolute', left: -150, top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
+                                  <span className="w-10 text-right pr-1 font-medium text-xs text-muted-foreground">{val}</span>
                                 </div>
                               );
                             })}
                           </div>
-                          {/* Label tahun dan keterangan langsung di bawah bar, tanpa margin manual */}
-                          <div className="flex flex-col items-center gap-0.5 w-full mt-2">
-                            <span className="block text-xs font-medium text-center group-hover:underline group-hover:text-blue-700 transition">{yearData.year}</span>
-                            <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full">
-                              <span>{yearData.penilai ?? '-'}</span>
-                              <span>Skor: {typeof yearData.totalScore === 'number' ? yearData.totalScore.toFixed(2) : '-'}</span>
-                              <span>{yearData.penjelasan ?? '-'}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                } else {
-                  // Baris pertama 9 tahun, sisanya di baris kedua
-                  const rows = [filteredData.slice(0, 9), filteredData.slice(9)];
-                  return (
-                    <div className="flex flex-col items-center w-full gap-8" style={{ paddingTop: `${CHART_VERTICAL_PADDING}px` }}>
-                      {rows.map((row, rowIdx) => (
-                        <React.Fragment key={rowIdx}>
-                          {/* Label sumbu Y untuk baris ke-2, absolute di kiri, tidak menggeser grafik */}
-                          {rowIdx === 1 && (
-                            <div style={{
-                              position: 'absolute',
-                              left: 0,
-                              top: 330 + CHART_VERTICAL_PADDING, // tepat di atas baris ke-2
-                              width: '40px',
-                              height: '240px',
-                              zIndex: 2,
-                              pointerEvents: 'none',
-                            }}>
-                              <div style={{
-                                position: 'absolute',
-                                left: -160,
-                                top: '67%',
-                                transform: 'translateY(-50%) rotate(-90deg)',
-                                transformOrigin: 'left top',
-                                width: '100px',
-                                height: '18px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                color: '#64748b',
-                                fontSize: 13,
-                                fontWeight: 500,
-                                letterSpacing: 0.5,
-                                zIndex: 3,
-                                pointerEvents: 'none',
-                                whiteSpace: 'nowrap',
-                              }}>
-                                Capaian(%)
-                              </div>
-                              {[100, 80, 60, 40, 20, 0].map((val, i) => {
-                                const top = CHART_VERTICAL_PADDING + (200 - (val / 100) * 200) - 8;
-                                return (
-                                  <div key={val} style={{ position: 'absolute', left: -150, top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
-                                    <span className="w-10 text-right pr-1 font-medium text-xs text-muted-foreground">{val}</span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                          <div className="flex flex-col items-center w-full">
-                            <div className="flex flex-row items-end justify-center w-full h-[320px] pl-[50px] gap-5">
-                              {row.map((yearData, idx) => (
-                                <div
-                                  key={yearData.year}
-                                  className="flex flex-col items-center h-full cursor-pointer group"
-                                  style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px` }}
-                                  onClick={() => setSelectedYear(yearData.year)}
-                                >
-                                  <div className="relative w-full h-[240px] transition group-hover:scale-[1.03] group-hover:bg-blue-50/40 rounded-lg" style={{ gap: `${barGap ?? defaultBarGap}px` }}>
-                                    {[...yearData.sections].map((section, sectionIdx) => {
-                                      const sectionColor = section.color;
-                                      let capaian = section.capaian;
-                                      if (capaian === 0) capaian = 0.1;
-                                      const allRomanNumerals = [...new Set(yearData.sections.map(s => s.romanNumeral))].sort();
-                              const isNeg = section.romanNumeral === allRomanNumerals[allRomanNumerals.length - 1] && capaian < 0;
-                                      const barHeight = (capaian / 100) * 200;
-                                      const capaianLabel = String(section.capaian).split('.')[0];
-                                      const zeroY = 200;
-                                      const barX = (yearData.sections.length - 1 - sectionIdx) * ((barWidth ?? defaultBarWidth) + (barGap ?? defaultBarGap));
-                                      return (
-                                        <div key={section.name} style={{ position: 'absolute', left: barX, width: `${barWidth ?? defaultBarWidth}px`, height: '200px' }}>
+                        )}
+                        <div className="flex flex-col items-center w-full">
+                          <div className="flex flex-row items-end justify-center w-full h-[320px] pl-[50px] gap-5">
+                            {row.map((yearData, idx) => (
+                              <div
+                                key={yearData.year}
+                                className="flex flex-col items-center h-full cursor-pointer group"
+                                style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px` }}
+                                onClick={() => setSelectedYear(yearData.year)}
+                              >
+                                <div className="relative w-full h-[240px] transition group-hover:scale-[1.03] group-hover:bg-blue-50/40 rounded-lg" style={{ gap: `${barGap ?? defaultBarGap}px` }}>
+                                  {[...yearData.sections].map((section, sectionIdx) => {
+                                    const sectionColor = section.color;
+                                    let capaian = section.capaian;
+                                    if (capaian === 0) capaian = 0.1;
+                                    const allRomanNumerals = [...new Set(yearData.sections.map(s => s.romanNumeral))].sort();
+                                    const isNeg = section.romanNumeral === allRomanNumerals[allRomanNumerals.length - 1] && capaian < 0;
+                                    const barHeight = (capaian / 100) * 200;
+                                    const capaianLabel = String(section.capaian).split('.')[0];
+                                    const zeroY = 200;
+                                    const barX = (yearData.sections.length - 1 - sectionIdx) * ((barWidth ?? defaultBarWidth) + (barGap ?? defaultBarGap));
+                                    return (
+                                      <div key={section.name} style={{ position: 'absolute', left: barX, width: `${barWidth ?? defaultBarWidth}px`, height: '200px' }}>
+                                        <div
+                                          className={`rounded ${isNeg ? 'bg-red-500' : ''}`}
+                                          style={{
+                                            position: 'absolute',
+                                            left: 0,
+                                            width: '100%',
+                                            height: `${Math.abs(barHeight) < 2 ? 2 : Math.abs(barHeight)}px`,
+                                            backgroundColor: sectionColor,
+                                            opacity: 0.9,
+                                            top: barHeight >= 0 ? zeroY - Math.abs(barHeight) : zeroY,
+                                          }}
+                                        >
                                           <div
-                                            className={`rounded ${isNeg ? 'bg-red-500' : ''}`}
-                                            style={{
-                                              position: 'absolute',
-                                              left: 0,
-                                              width: '100%',
-                                              height: `${Math.abs(barHeight) < 2 ? 2 : Math.abs(barHeight)}px`,
-                                              backgroundColor: sectionColor,
-                                              opacity: 0.9,
-                                              top: barHeight >= 0 ? zeroY - Math.abs(barHeight) : zeroY,
-                                            }}
+                                            className="absolute left-1/2 -translate-x-1/2"
+                                            style={{ top: '-18px', fontSize: '10px', color: isNeg ? '#c00' : '#222', fontWeight: 600 }}
                                           >
-                                            <div
-                                              className="absolute left-1/2 -translate-x-1/2"
-                                              style={{ top: '-18px', fontSize: '10px', color: isNeg ? '#c00' : '#222', fontWeight: 600 }}
-                                            >
-                                              {capaianLabel}
-                                            </div>
-                                          </div>
-                                          <div
-                                            style={{
-                                              position: 'absolute',
-                                              left: 0,
-                                              top: 205,
-                                              width: '100%',
-                                              textAlign: 'center',
-                                              fontSize: 10,
-                                              color: '#334155',
-                                              fontWeight: 500,
-                                              letterSpacing: 1,
-                                              userSelect: 'none',
-                                            }}
-                                          >
-                                            {section.romanNumeral}
+                                            {capaianLabel}
                                           </div>
                                         </div>
-                                      );
-                                    })}
-                                  </div>
-                                  {/* Label tahun dan keterangan langsung di bawah bar, tanpa margin manual */}
-                                  <div className={`flex flex-col items-center gap-0.5 w-full${rowIdx === 1 ? ' mb-4' : ''}`} style={rowIdx === 1 ? { marginTop: 18 } : {}}>
-                                    <span className="block text-xs font-medium text-center group-hover:underline group-hover:text-blue-700 transition">{yearData.year}</span>
-                                    <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full">
-                                      <span>{yearData.penilai ?? '-'}</span>
-                                      <span>Skor: {typeof yearData.totalScore === 'number' ? yearData.totalScore.toFixed(2) : '-'}</span>
-                                      <span>{yearData.penjelasan ?? '-'}</span>
-                                    </div>
+                                        <div
+                                          style={{
+                                            position: 'absolute',
+                                            left: 0,
+                                            top: 205,
+                                            width: '100%',
+                                            textAlign: 'center',
+                                            fontSize: 10,
+                                            color: '#334155',
+                                            fontWeight: 500,
+                                            letterSpacing: 1,
+                                            userSelect: 'none',
+                                          }}
+                                        >
+                                          {section.romanNumeral}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                                {/* Label tahun dan keterangan langsung di bawah bar, tanpa margin manual */}
+                                <div className={`flex flex-col items-center gap-0.5 w-full${rowIdx > 0 ? ' mb-4' : ''}`} style={rowIdx > 0 ? { marginTop: 18 } : {}}>
+                                  <span className="block text-xs font-medium text-center group-hover:underline group-hover:text-blue-700 transition">{yearData.year}</span>
+                                  <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full">
+                                    <span>{yearData.penilai ?? '-'}</span>
+                                    <span>Skor: {typeof yearData.totalScore === 'number' ? yearData.totalScore.toFixed(2) : '-'}</span>
+                                    <span>{yearData.penjelasan ?? '-'}</span>
                                   </div>
                                 </div>
-                              ))}
-                            </div>
-                          </div>
-                          {/* Tambahkan label sumbu Y di kiri baris kedua, sejajar dengan grafik */}
-                          {rowIdx === 1 && (
-                            <div className="absolute left-0" style={{ width: '40px', height: '240px', zIndex: 2, top: 0 }}>
-                              <div style={{
-                                position: 'absolute',
-                                left: -160,
-                                top: '67%', // samakan dengan baris 1
-                                transform: 'translateY(-50%) rotate(-90deg)',
-                                transformOrigin: 'left top',
-                                width: '100px',
-                                height: '18px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                color: '#64748b',
-                                fontSize: 13,
-                                fontWeight: 500,
-                                letterSpacing: 0.5,
-                                zIndex: 3,
-                                pointerEvents: 'none',
-                                whiteSpace: 'nowrap',
-                              }}>
-                                Capaian(%)
                               </div>
-                              {[100, 80, 60, 40, 20, 0].map((val, i) => {
-                                // Samakan posisi label dengan baris 1
-                                const top = CHART_VERTICAL_PADDING + (200 - (val / 100) * 200) - 8;
-                                return (
-                                  <div key={val} style={{ position: 'absolute', left: -150, top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
-                                    <span className="w-10 text-right pr-1 font-medium text-xs text-muted-foreground">{val}</span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  );
-                }
+                            ))}
+                          </div>
+                        </div>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                );
               })()}
             </div>
           </div>
