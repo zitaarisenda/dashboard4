@@ -30,6 +30,7 @@ export interface SectionData {
   bobot?: number;
   skor?: number;
   jumlah_parameter?: number;
+  penjelasan?: string;
 }
 
 export interface ChartData {

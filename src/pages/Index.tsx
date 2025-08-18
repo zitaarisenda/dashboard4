@@ -7,11 +7,14 @@ import { processGCGData } from '@/utils/gcgDataProcessor';
 import { GCGData, ProcessedGCGData } from '@/types/gcg';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [gcgData, setGcgData] = useState<ProcessedGCGData[]>([]);
   const [fileName, setFileName] = useState<string>('');
+  const [chartMode, setChartMode] = useState<'aspek' | 'tahun'>('aspek');
   const { toast } = useToast();
 
   const handleFileSelect = async (file: File) => {
@@ -47,29 +50,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-dashboard-bg">
-      {/* Header */}
-      <div className="bg-white border-b border-border/50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <BarChart3 className="h-6 w-6 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground">Dashboard Penilaian GCG</h1>
-              <p className="text-sm text-muted-foreground">
-                Visualisasi dan analisis skor Good Corporate Governance
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
-        {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          
-
-        </div>
+      <div className="w-full py-0 space-y-0">
 
         {/* File Upload Section */}
         {gcgData.length === 0 && (
@@ -86,17 +68,9 @@ const Index = () => {
 
         {/* Chart Section */}
         {gcgData.length > 0 && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-semibold">Visualisasi Data GCG</h2>
-                {/* ...hapus keterangan data dari... */}
-              </div>
-              <FileUpload onFileSelect={handleFileSelect} isLoading={isLoading} />
-            </div>
-            
-            <GCGChart data={gcgData} />
-            
+          <div className="space-y-0">
+            <FileUpload onFileSelect={handleFileSelect} isLoading={isLoading} />
+            <GCGChart data={gcgData} chartMode={chartMode} setChartMode={setChartMode} />
           </div>
         )}
       </div>
