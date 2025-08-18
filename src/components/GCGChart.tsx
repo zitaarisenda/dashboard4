@@ -107,6 +107,8 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
     return `${x},${y}`;
   }).join(' ');
 
+  const [hoveredYear, setHoveredYear] = React.useState<number | null>(null);
+
   // Tabel aspek untuk tahun terakhir (atau bisa diubah sesuai kebutuhan)
   const [selectedYear, setSelectedYear] = React.useState<number|null>(null);
   // Ambil data input asli dari localStorage
@@ -210,11 +212,18 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
                 const penilaiLabelY = barAreaHeight + 36;
                 const penjelasanLabelY = barAreaHeight + 44;
                 return (
-                  <g key={yearData.year} transform={`translate(${x}, 0)`} onClick={() => handleYearClick(yearData.year)} style={{ cursor: 'pointer' }}>
+                  <g 
+                    key={yearData.year} 
+                    transform={`translate(${x}, 0)`} 
+                    onClick={() => handleYearClick(yearData.year)} 
+                    style={{ cursor: 'pointer', transition: 'transform 0.2s' }} 
+                    onMouseEnter={() => setHoveredYear(yearData.year)}
+                    onMouseLeave={() => setHoveredYear(null)}>
                     <path
                       d={path}
                       fill="#90cdf4"
                       className="opacity-90 hover:opacity-100 transition-opacity"
+                      style={{ transform: hoveredYear === yearData.year ? 'scale(1.05)' : 'scale(1)', transformOrigin: `${barWidth/2}px ${barAreaHeight}px` }}
                     />
                     {/* Label tahun */}
                     <text x={barWidth / 2} y={yearLabelY} textAnchor="middle" fontSize="14" fill="#666">
