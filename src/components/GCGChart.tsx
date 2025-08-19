@@ -294,7 +294,14 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
             <Card className="w-full">
                     <CardContent className="p-2">
                       {selectedYear && (
-                        <div className="mb-2 text-base font-semibold text-gray-500 text-center">Tahun Buku {selectedYear}</div>
+                        <div className="mb-2 text-base font-semibold text-gray-500 text-center">
+                          Tahun Buku {selectedYear}
+                          {selectedData.jenisPenilaian && (
+                            <span style={{ fontWeight: 400, fontSize: '0.95em', marginLeft: 8 }}>
+                              ({selectedData.jenisPenilaian})
+                            </span>
+                          )}
+                        </div>
                       )}
               <table className="min-w-[340px] w-full text-xs bg-white overflow-hidden rounded">
                         <thead>
@@ -478,7 +485,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
           </div>
           <div className="flex flex-col items-center justify-center">
             {/* Chart area vertikal */}
-            <div className="relative w-full" style={{ maxWidth: chartMode === 'tahun' ? chartAreaWidth : 1100, minWidth: 320, margin: '0 auto', padding: 0 }}>
+            <div className="relative w-full" style={{ maxWidth: (chartMode as string) === 'tahun' ? chartAreaWidth : 1100, minWidth: 320, margin: '0 auto', padding: 0 }}>
               {/* Grid lines (horizontal) dihapus */}
 
               {/* Y-axis labels (capaian, 100 di atas, 0 di bawah), posisi sejajar bar, ada tanda % */}
@@ -784,7 +791,14 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                         <Card className="w-full">
                           <CardContent className="p-2">
                             {selectedYear && (
-                              <div className="mb-2 text-base font-semibold text-gray-500 drop-shadow-sm text-center">Tahun Buku {selectedYear}</div>
+                              <div className="mb-2 text-base font-semibold text-gray-500 drop-shadow-sm text-center">
+                                Tahun Buku {selectedYear}
+                                {selectedData.jenisPenilaian && (
+                                  <span style={{ fontWeight: 400, fontSize: '0.95em', marginLeft: 8 }}>
+                                    ({selectedData.jenisPenilaian})
+                                  </span>
+                                )}
+                              </div>
                             )}
                             <table className="min-w-[340px] w-full text-xs bg-white overflow-hidden rounded">
                               <thead>

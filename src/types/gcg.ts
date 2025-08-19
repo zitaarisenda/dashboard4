@@ -10,6 +10,7 @@ export interface GCGData {
   Penilai?: string;
   No?: string | number;
   Deskripsi?: string;
+  Jenis_Penilaian?: string;
 }
 
 export interface ProcessedGCGData {
@@ -19,6 +20,7 @@ export interface ProcessedGCGData {
   hasLevel2Data: boolean;
   penilai?: string;
   penjelasan?: string;
+  jenisPenilaian?: string;
 }
 
 export interface SectionData {

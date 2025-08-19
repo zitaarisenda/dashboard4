@@ -62,8 +62,9 @@ export const processGCGData = (data: GCGData[]): ProcessedGCGData[] => {
     if (!level4Row) return;
     
     const totalScore = level4Row.Skor;
-    const penilai = level4Row.Penilai;
-    const penjelasan = level4Row.Penjelasan;
+  const penilai = level4Row.Penilai;
+  const penjelasan = level4Row.Penjelasan;
+  const jenisPenilaian = level4Row.Jenis_Penilaian;
     
     // Check if has Level 2 data
     const hasLevel2Data = rows.some(row => row.Level === 2);
@@ -116,7 +117,8 @@ export const processGCGData = (data: GCGData[]): ProcessedGCGData[] => {
       sections,
       hasLevel2Data,
       penilai,
-      penjelasan
+      penjelasan,
+      jenisPenilaian
     });
   });
   
