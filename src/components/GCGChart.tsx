@@ -1,7 +1,7 @@
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 // Komponen DonutChart dengan prop size opsional
-const DonutChart: React.FC<{ value: number; color: string; size?: number }> = ({ value, color, size = 38 }) => {
+const DonutChart: React.FC<{ value: number; color: string; size?: number }> = ({ value, color, size = 35 }) => {
   const radius = size;
   const stroke = Math.max(2, Math.round(size / 5));
   const normalizedRadius = radius - stroke / 2;
@@ -521,16 +521,26 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                   })}
                 </div>
               )}
-
-              {/* Bars vertikal: 1 tahun = 6 bar berjajar ke samping */}
-              {/* Bar tahun: jika >9 tahun, tampilkan dua baris */}
+     
               {(() => {
-                const maxAspects = Math.max(...filteredData.map(d => d.sections.length));
-                const yearsPerRow = maxAspects < 7 ? 9 : Math.max(1, 9 - (maxAspects - 6));
+                const rows: ProcessedGCGData[][] = [];
+                let currentRow: ProcessedGCGData[] = [];
+                let currentAspectCount = 0;
+                const maxAspectsPerRow = 54;
 
-                const rows = [];
-                for (let i = 0; i < filteredData.length; i += yearsPerRow) {
-                  rows.push(filteredData.slice(i, i + yearsPerRow));
+                for (const yearData of filteredData) {
+                  const yearAspectCount = yearData.sections.length;
+                  // Jika penambahan tahun melebihi batas aspek, mulai baris baru
+                  if (currentRow.length > 0 && currentAspectCount + yearAspectCount > maxAspectsPerRow) {
+                    rows.push(currentRow);
+                    currentRow = [];
+                    currentAspectCount = 0;
+                  }
+                  currentRow.push(yearData);
+                  currentAspectCount += yearAspectCount;
+                }
+                if (currentRow.length > 0) {
+                  rows.push(currentRow);
                 }
 
                 return (
@@ -542,7 +552,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                           <div style={{
                             position: 'absolute',
                             left: 0,
-                            top: 330 * rowIdx + CHART_VERTICAL_PADDING, // tepat di atas baris ke-2
+                            top: 330 * rowIdx + CHART_VERTICAL_PADDING,
                             width: '40px',
                             height: '240px',
                             zIndex: 2,
@@ -584,10 +594,33 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                               <div
                                 key={yearData.year}
                                 className="flex flex-col items-center h-full cursor-pointer group"
-                                style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px` }}
+                                style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px`, position: 'relative' }}
                                 onClick={(e) => handleBarClick(e, yearData)}
                               >
-                                <div className="relative w-full h-[240px] transition group-hover:scale-[1.03] group-hover:bg-blue-50/40 rounded-lg" style={{ gap: `${barGap ?? defaultBarGap}px` }}>
+                                {/* Area hover/berbayang absolute, di belakang label tahun */}
+                                <div
+                                  className="rounded-lg"
+                                  style={{
+                                    position: 'absolute',
+                                    left: -13,
+                                    top: -25,
+                                    width: '120%',
+                                    height: '342px', // diperbesar
+                                    background: 'transparent',
+                                    border: hoveredBar === yearData.year ? '2px solid #ffffffff' : '2px solid transparent',
+                                    boxSizing: 'border-box',
+                                    boxShadow: hoveredBar === yearData.year ? '0 0 16px 4px rgba(202, 202, 202, 0.18)' : 'none',
+                                    zIndex: 1,
+                                    pointerEvents: 'none',
+                                    transition: 'background 0.2s, border 0.2s, box-shadow 0.2s',
+                                  }}
+                                />
+                                <div
+                                  className="relative w-full h-[240px] transition group-hover:scale-[1.03]"
+                                  style={{ gap: `${barGap ?? defaultBarGap}px`, zIndex: 2 }}
+                                  onMouseEnter={() => setHoveredBar(yearData.year)}
+                                  onMouseLeave={() => setHoveredBar(null)}
+                                >
                                   {[...yearData.sections].reverse().map((section, sectionIdx) => {
                                     const sectionColor = section.color;
                                     let capaian = section.capaian;
@@ -655,7 +688,12 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                   })}
                                 </div>
                                 {/* Label tahun dan keterangan langsung di bawah bar, tanpa margin manual */}
-                                <div className={`flex flex-col items-center gap-0.5 w-full${rowIdx > 0 ? ' mb-4' : ''}`} style={rowIdx > 0 ? { marginTop: 18 } : {}}>
+                                <div
+                                  className={`flex flex-col items-center gap-0.5 w-full${rowIdx > 0 ? ' mb-4' : ''}`}
+                                  style={{ zIndex: 3, position: 'relative', background: 'transparent', ...(rowIdx > 0 ? { marginTop: 18 } : {}) }}
+                                  onMouseEnter={() => setHoveredBar(yearData.year)}
+                                  onMouseLeave={() => setHoveredBar(null)}
+                                >
                                   <span className="block text-xs font-medium text-center group-hover:underline group-hover:text-blue-700 transition">{yearData.year}</span>
                                   <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full">
                                     <span>{yearData.penilai ?? '-'}</span>
@@ -676,7 +714,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
           </div>
 
           {/* Area deskripsi aspek split 3 kolom: kiri, tengah, kanan (tabel kosong) */}
-          <div className="mt-10 pl-11 pr-11 w-full rounded-lg">
+          <div className="mt-7 pl-11 pr-11 w-full rounded-lg">
             <div className="flex flex-row w-full gap-0">
               {/* Kiri: semua DonutChart aspek I-VI, 2/5 width */}
               <div className="basis-[40%] flex flex-col gap-2 items-end pr-0 bg-blue-50/10">
@@ -685,7 +723,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                   Rata-Rata Capaian Tahun {yearFilter?.start === yearFilter?.end ? yearFilter?.start : `${yearFilter?.start} - ${yearFilter?.end}`}
                 </div>
                 {/* DonutChart: 2 kolom dinamis */}
-                <div className="grid grid-cols-2 w-full gap-2 items-center justify-center">
+                <div className="grid grid-cols-2 w-full gap-0.3 items-center justify-center">
                   {(() => {
                     const allRomanNumerals = [...new Set(filteredData.flatMap(d => d.sections.map(s => s.romanNumeral)))].sort((a, b) => romanNumerals.indexOf(a) - romanNumerals.indexOf(b));
                     return allRomanNumerals.map((roman) => {
@@ -799,7 +837,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                     );
                   })()
                 ) : (
-                  <span className="text-muted-foreground">Klik tahun untuk melihat tabel aspek</span>
+                  <span className="text-muted-foreground" style={{ display: 'block', marginTop: '60px' }}>Klik tahun untuk melihat tabel aspek</span>
                 )}
               </div>
             </div>

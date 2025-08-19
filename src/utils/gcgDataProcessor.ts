@@ -4,23 +4,40 @@ const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', '
 
 const generateAspekColors = (count: number): string[] => {
   const existingColors = [
-    '#cab89aff',
-    '#fcbe62ff',
-    '#B4EBE6',
-    '#ACE1AF',
-    '#88AB8E',
-    '#c5d8d2ff',
+    '#cab89aff', // coklat
+    '#fcbe62ff', // kuning
+    '#B4EBE6',   // biru muda
+    '#ACE1AF',   // hijau muda
+    '#88AB8E',   // hijau
+    '#c5d8d2ff', // abu muda
+  '#ffefaeff',   // aspek 7: kuning soft tapi lebih tegas
+  '#cba4f7',   // aspek 8: ungu soft tapi lebih tegas
+  '#ffb3b3',   // aspek 9: merah soft tapi lebih tegas
   ];
+
+  // Hue dari warna utama dan warna custom di atas
+  const mainHues = [180, 120, 90, 50, 270, 0]; // hijau, biru, kuning, ungu, merah
+  const hueTolerance = 25;
 
   if (count <= existingColors.length) {
     return existingColors.slice(0, count);
   }
 
   const colors = [...existingColors];
-  const hueStep = 360 / (count - existingColors.length);
-  for (let i = 0; i < count - existingColors.length; i++) {
-    const hue = i * hueStep;
-    colors.push(`hsl(${hue}, 70%, 80%)`);
+  let generated = 0;
+  let hue = 0;
+  while (generated < count - existingColors.length) {
+    // Pastikan hue baru tidak mirip dengan mainHues
+    const isSimilar = mainHues.some(mainHue => {
+      const diff = Math.abs(hue - mainHue);
+      return diff < hueTolerance || Math.abs(diff - 360) < hueTolerance;
+    });
+    if (!isSimilar) {
+      colors.push(`hsl(${hue}, 70%, 80%)`);
+      generated++;
+    }
+    hue += 30;
+    if (hue >= 360) hue = hue - 360;
   }
   return colors;
 };
