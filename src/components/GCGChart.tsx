@@ -599,7 +599,22 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                     const zeroY = 200;
                                     const barX = (yearData.sections.length - 1 - sectionIdx) * ((barWidth ?? defaultBarWidth) + (barGap ?? defaultBarGap));
                                     return (
-                                      <div key={section.name} style={{ position: 'absolute', left: barX, width: `${barWidth ?? defaultBarWidth}px`, height: '200px', cursor: 'pointer' }} onClick={(e) => handleSectionClick(e, yearData.year, section.romanNumeral)}>
+                                      <div
+                                        key={section.name}
+                                        style={{
+                                          position: 'absolute',
+                                          left: barX,
+                                          width: `${barWidth ?? defaultBarWidth}px`,
+                                          height: '200px',
+                                          cursor: 'pointer',
+                                          transition: 'transform 0.2s ease-out',
+                                          transform: hovered?.year === yearData.year && hovered?.section === section.romanNumeral ? 'scaleY(1.08)' : 'scaleY(1)',
+                                          transformOrigin: 'bottom',
+                                        }}
+                                        onClick={(e) => handleSectionClick(e, yearData.year, section.romanNumeral)}
+                                        onMouseEnter={() => setHovered({ year: yearData.year, section: section.romanNumeral })}
+                                        onMouseLeave={() => setHovered(null)}
+                                      >
                                         <div
                                           className={`rounded ${isNeg ? 'bg-red-500' : ''}`}
                                           style={{
