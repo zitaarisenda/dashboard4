@@ -210,7 +210,7 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
                 const path = `M0,${y + r} Q0,${y} ${r},${y} H${barWidth - r} Q${barWidth},${y} ${barWidth},${y + r} V${y + barH} H0 Z`;
                 const yearLabelY = barAreaHeight + 20;
                 const penilaiLabelY = barAreaHeight + 36;
-                const penjelasanLabelY = barAreaHeight + 44;
+                const penjelasanLabelY = barAreaHeight + 32;
                 return (
                   <g 
                     key={yearData.year} 
@@ -231,9 +231,7 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
                     </text>
                     {/* Keterangan penilai dan penjelasan di bawah tahun */}
                     {yearData.penilai && (
-                      <text x={barWidth / 2} y={penilaiLabelY} textAnchor="middle" fontSize="11" fill="#64748b">
-                        {yearData.penilai}
-                      </text>
+                      <title>{`Penilai: ${yearData.penilai}`}</title>
                     )}
                     {yearData.penjelasan && (
                       <foreignObject x={-30} y={penjelasanLabelY} width={barWidth + 60} height={40} xmlns="http://www.w3.org/1999/xhtml">
@@ -552,7 +550,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                           <div style={{
                             position: 'absolute',
                             left: 0,
-                            top: 330 * rowIdx + CHART_VERTICAL_PADDING,
+                            top: 330 * rowIdx + CHART_VERTICAL_PADDING + (rowIdx === 2 ? 25 : 0),
                             width: '40px',
                             height: '240px',
                             zIndex: 2,
@@ -605,7 +603,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                     left: -13,
                                     top: -25,
                                     width: '120%',
-                                    height: '342px', // diperbesar
+                                    height: '344px', // diperbesar
                                     background: 'transparent',
                                     border: hoveredBar === yearData.year ? '2px solid #ffffffff' : '2px solid transparent',
                                     boxSizing: 'border-box',
@@ -696,7 +694,21 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                 >
                                   <span className="block text-xs font-medium text-center group-hover:underline group-hover:text-blue-700 transition">{yearData.year}</span>
                                   <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full">
-                                    <span>{yearData.penilai ?? '-'}</span>
+                                    <span
+                                      style={{
+                                        display: 'block',
+                                        maxWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px`,
+                                        width: '100%',
+                                        wordBreak: 'break-word',
+                                        whiteSpace: 'pre-line',
+                                        textAlign: 'center',
+                                        overflowWrap: 'break-word',
+                                        lineHeight: 1.2,
+                                        margin: '0 auto',
+                                      }}
+                                    >
+                                      {yearData.penilai ?? '-'}
+                                    </span>
                                     <span>Skor: {typeof yearData.totalScore === 'number' ? yearData.totalScore.toFixed(2) : '-'}</span>
                                     <span>{yearData.penjelasan ?? '-'}</span>
                                   </div>
