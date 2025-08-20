@@ -489,44 +489,6 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
               {/* Grid lines (horizontal) dihapus */}
 
               {/* Y-axis labels (capaian, 100 di atas, 0 di bawah), posisi sejajar bar, ada tanda % */}
-              {chartMode === 'aspek' && (
-                <div className="absolute left-0 top-0" style={{ width: '40px', height: '240px', zIndex: 2 }}>
-                  {/* Label miring 90 derajat di kiri angka sumbu y, benar-benar rata kiri angka */}
-                  <div style={{
-                    position: 'absolute',
-                    left: -160,
-                    top: '67%', 
-                    transform: 'translateY(-50%) rotate(-90deg)',
-                    transformOrigin: 'left top',
-                    width: '100px',
-                    height: '18px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'flex-start',
-                    color: '#64748b',
-                    fontSize: 13,
-                    fontWeight: 500,
-                    letterSpacing: 0.5,
-                    zIndex: 3,
-                    pointerEvents: 'none',
-                    whiteSpace: 'nowrap',
-                  }}>
-                    Capaian(%)
-                  </div>
-                  {/* paddingTop pada bar container: gunakan konstanta CHART_VERTICAL_PADDING */}
-                  {[100, 80, 60, 40, 20, 0].map((val, i) => {
-                    // Hitung posisi top untuk label Y
-                    // 0 = 200px dari atas, 100 = 0px dari atas, 20 = 160px dari atas, dst
-                    const top = CHART_VERTICAL_PADDING + (200 - (val / 100) * 200) - 8; // -8px agar label center
-                    return (
-                      <div key={val} style={{ position: 'absolute', left: -150, top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
-                        <span className="w-10 text-right pr-1 font-medium text-xs text-muted-foreground">{val}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-     
               {(() => {
                 const rows: ProcessedGCGData[][] = [];
                 let currentRow: ProcessedGCGData[] = [];
@@ -535,7 +497,6 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
 
                 for (const yearData of filteredData) {
                   const yearAspectCount = yearData.sections.length;
-                  // Jika penambahan tahun melebihi batas aspek, mulai baris baru
                   if (currentRow.length > 0 && currentAspectCount + yearAspectCount > maxAspectsPerRow) {
                     rows.push(currentRow);
                     currentRow = [];
@@ -550,59 +511,86 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
 
                 return (
                   <div className="flex flex-col items-center w-full gap-8" style={{ paddingTop: `${CHART_VERTICAL_PADDING}px` }}>
-                    {rows.map((row, rowIdx) => (
+                    {rows.map((row, rowIdx) => {
+                      const allCapaianInRow = row.flatMap(yearData => yearData.sections.map(s => s.capaian));
+                      const minCapaian = Math.min(0, ...allCapaianInRow);
+                      const maxCapaian = Math.max(100, ...allCapaianInRow);
+
+                      let yMin = Math.floor(minCapaian / 20) * 20;
+                      let yMax = Math.ceil(maxCapaian / 20) * 20;
+
+                      if (yMin > minCapaian) yMin -= 20;
+                      if (yMax < maxCapaian) yMax += 20;
+                      
+                      if (yMin === yMax) {
+                        yMin -= 20;
+                        yMax += 20;
+                      }
+
+                      const yAxisLabels = [];
+                      const tickCount = 6;
+                      let tickSize = Math.ceil((yMax - yMin) / (tickCount - 1) / 10) * 10;
+                      if (tickSize === 0) tickSize = 10;
+
+                      for (let i = yMin; i <= yMax; i += tickSize) {
+                        yAxisLabels.push(Math.round(i));
+                      }
+                      if (!yAxisLabels.includes(yMax) && yMax % tickSize !== 0) {
+                        yAxisLabels.push(yMax)
+                      }
+
+                      const chartHeight = 200;
+                      const getY = (value: number) => {
+                        const totalRange = yMax - yMin;
+                        if (totalRange === 0) return chartHeight / 2;
+                        return chartHeight - ((value - yMin) / totalRange) * chartHeight;
+                      };
+                      const zeroY = getY(0);
+
+                      return (
                       <React.Fragment key={rowIdx}>
-                        {/* Label sumbu Y untuk baris ke-2, absolute di kiri, tidak menggeser grafik */}
-                        {rowIdx > 0 && (
+                        <div style={{
+                          position: 'absolute',
+                          top: 330 * rowIdx + (rowIdx === 2 ? 25 : 0),
+                          left: 0,
+                          width: '40px',
+                          height: `${chartHeight + 40}px`,
+                          zIndex: 2,
+                          pointerEvents: 'none',
+                        }}>
                           <div style={{
                             position: 'absolute',
-                            left: 0,
-                            top: 330 * rowIdx + CHART_VERTICAL_PADDING + (rowIdx === 2 ? 25 : 0),
-                            width: '40px',
-                            height: '240px',
-                            zIndex: 2,
-                            pointerEvents: 'none',
+                            left: -160,
+                            top: '50%',
+                            transform: 'translateY(-50%) rotate(-90deg)',
+                            transformOrigin: 'left center',
+                            color: '#64748b',
+                            fontSize: 13,
+                            fontWeight: 500,
+                            letterSpacing: 0.5,
+                            whiteSpace: 'nowrap',
                           }}>
-                            <div style={{
-                              position: 'absolute',
-                              left: -160,
-                              top: '67%',
-                              transform: 'translateY(-50%) rotate(-90deg)',
-                              transformOrigin: 'left top',
-                              width: '100px',
-                              height: '18px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              color: '#64748b',
-                              fontSize: 13,
-                              fontWeight: 500,
-                              letterSpacing: 0.5,
-                              zIndex: 3,
-                              pointerEvents: 'none',
-                              whiteSpace: 'nowrap',
-                            }}>
-                              Capaian(%)
-                            </div>
-                            {[100, 80, 60, 40, 20, 0].map((val, i) => {
-                              const top = CHART_VERTICAL_PADDING + (200 - (val / 100) * 200) - 8;
-                              return (
-                                <div key={val} style={{ position: 'absolute', left: -150, top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
-                                  <span className="w-10 text-right pr-1 font-medium text-xs text-muted-foreground">{val}</span>
-                                </div>
-                              );
-                            })}
+                            Capaian(%)
                           </div>
-                        )}
+                          {yAxisLabels.map((val) => {
+                            const top = CHART_VERTICAL_PADDING + getY(val) - 8;
+                            return (
+                              <div key={val} style={{ position: 'absolute', left: -150, top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
+                                <span className="w-10 text-right pr-1 font-medium text-xs text-muted-foreground">{val}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+
                         <div className="flex flex-col items-center w-full">
                           <div className="flex flex-row items-end justify-center w-full h-[320px] pl-[50px] gap-5">
-                            {row.map((yearData, idx) => (
+                            {row.map((yearData) => (
                               <div
                                 key={yearData.year}
                                 className="flex flex-col items-center h-full cursor-pointer group"
                                 style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px`, position: 'relative' }}
                                 onClick={(e) => handleBarClick(e, yearData)}
                               >
-                                {/* Area hover/berbayang absolute, di belakang label tahun */}
                                 <div
                                   className="rounded-lg"
                                   style={{
@@ -610,7 +598,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                     left: -13,
                                     top: -25,
                                     width: '120%',
-                                    height: '344px', // diperbesar
+                                    height: '344px',
                                     background: 'transparent',
                                     border: hoveredBar === yearData.year ? '2px solid #ffffffff' : '2px solid transparent',
                                     boxSizing: 'border-box',
@@ -622,20 +610,22 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                 />
                                 <div
                                   className="relative w-full h-[240px] transition group-hover:scale-[1.03]"
-                                  style={{ gap: `${barGap ?? defaultBarGap}px`, zIndex: 2 }}
+                                  style={{ gap: `${barGap ?? defaultBarGap}px`, zIndex: 2, top: CHART_VERTICAL_PADDING }}
                                   onMouseEnter={() => setHoveredBar(yearData.year)}
                                   onMouseLeave={() => setHoveredBar(null)}
                                 >
                                   {[...yearData.sections].reverse().map((section, sectionIdx) => {
                                     const sectionColor = section.color;
-                                    let capaian = section.capaian;
-                                    if (capaian === 0) capaian = 0.1;
-                                    const allRomanNumerals = [...new Set(yearData.sections.map(s => s.romanNumeral))].sort();
-                                    const isNeg = section.romanNumeral === allRomanNumerals[allRomanNumerals.length - 1] && capaian < 0;
-                                    const barHeight = (capaian / 100) * 200;
-                                    const capaianLabel = String(section.capaian).split('.')[0];
-                                    const zeroY = 200;
+                                    const capaian = section.capaian;
+                                    const isNeg = capaian < 0;
+                                    
+                                    const barTopY = getY(capaian);
+                                    const barHeight = Math.abs(barTopY - zeroY);
+                                    const barY = capaian >= 0 ? barTopY : zeroY;
+
+                                    const capaianLabel = String(Math.round(section.capaian));
                                     const barX = (yearData.sections.length - 1 - sectionIdx) * ((barWidth ?? defaultBarWidth) + (barGap ?? defaultBarGap));
+                                    
                                     return (
                                       <div
                                         key={section.name}
@@ -643,7 +633,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                           position: 'absolute',
                                           left: barX,
                                           width: `${barWidth ?? defaultBarWidth}px`,
-                                          height: '200px',
+                                          height: `${chartHeight}px`,
                                           cursor: 'pointer',
                                           transition: 'transform 0.2s ease-out',
                                           transform: hovered?.year === yearData.year && hovered?.section === section.romanNumeral ? 'scaleY(1.08)' : 'scaleY(1)',
@@ -659,10 +649,10 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                             position: 'absolute',
                                             left: 0,
                                             width: '100%',
-                                            height: `${Math.abs(barHeight) < 2 ? 2 : Math.abs(barHeight)}px`,
+                                            height: `${Math.max(2, barHeight)}px`,
                                             backgroundColor: sectionColor,
                                             opacity: 0.9,
-                                            top: barHeight >= 0 ? zeroY - Math.abs(barHeight) : zeroY,
+                                            top: `${barY}px`,
                                           }}
                                         >
                                           <div
@@ -676,7 +666,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                           style={{
                                             position: 'absolute',
                                             left: 0,
-                                            top: 205,
+                                            top: `${chartHeight + 5}px`,
                                             width: '100%',
                                             textAlign: 'center',
                                             fontSize: 10,
@@ -692,7 +682,6 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                     );
                                   })}
                                 </div>
-                                {/* Label tahun dan keterangan langsung di bawah bar, tanpa margin manual */}
                                 <div
                                   className={`flex flex-col items-center gap-0.5 w-full${rowIdx > 0 ? ' mb-4' : ''}`}
                                   style={{ zIndex: 3, position: 'relative', background: 'transparent', ...(rowIdx > 0 ? { marginTop: 18 } : {}) }}
@@ -700,7 +689,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                   onMouseLeave={() => setHoveredBar(null)}
                                 >
                                   <span className="block text-xs font-medium text-center group-hover:underline group-hover:text-blue-700 transition">{yearData.year}</span>
-                                  <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full">
+                                  <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full" style={{ height: '45px' }}>
                                     <span
                                       style={{
                                         display: 'block',
@@ -725,7 +714,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                           </div>
                         </div>
                       </React.Fragment>
-                    ))}
+                    )})}
                   </div>
                 );
               })()}
