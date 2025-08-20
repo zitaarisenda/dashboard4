@@ -127,7 +127,7 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
   // Handler klik tahun
   const handleYearClick = (year: number) => setSelectedYear(year);
   return (
-    <Card className="w-full mx-auto min-h-fit">
+    <Card className="w-full min-h-fit">
       <CardContent className="p-4 min-h-fit flex flex-col items-center">
         {/* Switch + Filter tahun di atas grafik skor tahunan */}
         <div className="flex flex-row items-center justify-center gap-2 mb-4">
@@ -445,7 +445,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
   else if (allYears.length > 10) chartAreaWidth = 1250;
 
   return (
-    <Card className="w-full mx-auto min-h-fit">
+    <Card className="w-full min-h-fit">
       <CardContent className="p-4 min-h-fit">
         <div className="w-full min-h-fit">
           {/* Filter tahun dan switch selalu tampil di atas kedua grafik */}
@@ -548,10 +548,11 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                       const zeroY = getY(0);
 
                       return (
-                      <React.Fragment key={rowIdx}>
+                      <div key={rowIdx} className="relative w-full" style={{ paddingLeft: '160px' }}>
+                        {/* Y-Axis positioned absolute to this container */}
                         <div style={{
                           position: 'absolute',
-                          top: 330 * rowIdx + (rowIdx === 2 ? 25 : 0),
+                          top: 0,
                           left: 0,
                           width: '40px',
                           height: `${chartHeight + 40}px`,
@@ -560,7 +561,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                         }}>
                           <div style={{
                             position: 'absolute',
-                            left: -160,
+                            left: 0,
                             top: '50%',
                             transform: 'translateY(-50%) rotate(-90deg)',
                             transformOrigin: 'left center',
@@ -575,15 +576,16 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                           {yAxisLabels.map((val) => {
                             const top = CHART_VERTICAL_PADDING + getY(val) - 8;
                             return (
-                              <div key={val} style={{ position: 'absolute', left: -150, top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
+                              <div key={val} style={{ position: 'absolute', left: '10px', top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
                                 <span className="w-10 text-right pr-1 font-medium text-xs text-muted-foreground">{val}</span>
                               </div>
                             );
                           })}
                         </div>
 
+                        {/* Chart content */}
                         <div className="flex flex-col items-center w-full">
-                          <div className="flex flex-row items-end justify-center w-full h-[320px] pl-[50px] gap-5">
+                          <div className="flex flex-row items-end justify-center w-full h-[320px] gap-5">
                             {row.map((yearData) => (
                               <div
                                 key={yearData.year}
@@ -713,7 +715,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                             ))}
                           </div>
                         </div>
-                      </React.Fragment>
+                      </div>
                     )})}
                   </div>
                 );
