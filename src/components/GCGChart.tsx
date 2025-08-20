@@ -485,7 +485,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
           </div>
           <div className="flex flex-col items-center justify-center">
             {/* Chart area vertikal */}
-            <div className="relative w-full" style={{ maxWidth: (chartMode as string) === 'tahun' ? chartAreaWidth : 1100, minWidth: 320, margin: '0 auto', padding: 0 }}>
+            <div className="relative w-full" style={{ maxWidth: (chartMode as string) === 'tahun' ? chartAreaWidth : 1100, minWidth: 320, margin: -10, padding: 0 }}>
               {/* Grid lines (horizontal) dihapus */}
 
               {/* Y-axis labels (capaian, 100 di atas, 0 di bawah), posisi sejajar bar, ada tanda % */}
@@ -561,8 +561,8 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                         }}>
                           <div style={{
                             position: 'absolute',
-                            left: 0,
-                            top: '50%',
+                            left: -145,
+                            top: '62%',
                             transform: 'translateY(-50%) rotate(-90deg)',
                             transformOrigin: 'left center',
                             color: '#64748b',
@@ -576,7 +576,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                           {yAxisLabels.map((val) => {
                             const top = CHART_VERTICAL_PADDING + getY(val) - 8;
                             return (
-                              <div key={val} style={{ position: 'absolute', left: '10px', top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
+                              <div key={val} style={{ position: 'absolute', left: '-145px', top: `${top}px`, height: '16px', width: '40px', display: 'flex', alignItems: 'center' }}>
                                 <span className="w-10 text-right pr-1 font-medium text-xs text-muted-foreground">{val}</span>
                               </div>
                             );
@@ -585,7 +585,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
 
                         {/* Chart content */}
                         <div className="flex flex-col items-center w-full">
-                          <div className="flex flex-row items-end justify-center w-full h-[320px] gap-5">
+                          <div className="flex flex-row items-end justify-start h-[320px] gap-5" style={{ marginLeft: '-100px' }}>
                             {row.map((yearData) => (
                               <div
                                 key={yearData.year}
@@ -686,7 +686,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                 </div>
                                 <div
                                   className={`flex flex-col items-center gap-0.5 w-full${rowIdx > 0 ? ' mb-4' : ''}`}
-                                  style={{ zIndex: 3, position: 'relative', background: 'transparent', ...(rowIdx > 0 ? { marginTop: 18 } : {}) }}
+                                  style={{ zIndex: 3, position: 'relative', background: 'transparent', ...(rowIdx > 0 ? { marginTop: 18 } : {}), marginTop: '4px' }}
                                   onMouseEnter={() => setHoveredBar(yearData.year)}
                                   onMouseLeave={() => setHoveredBar(null)}
                                 >
@@ -724,7 +724,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
           </div>
 
           {/* Area deskripsi aspek split 3 kolom: kiri, tengah, kanan (tabel kosong) */}
-          <div className="mt-7 pl-11 pr-11 w-full rounded-lg">
+          <div className="mt-7 pl-11 pr-11 w-full rounded-lg pt-3">
             <div className="flex flex-row w-full gap-0">
               {/* Kiri: semua DonutChart aspek I-VI, 2/5 width */}
               <div className="basis-[40%] flex flex-col gap-2 items-end pr-0 bg-blue-50/10">
