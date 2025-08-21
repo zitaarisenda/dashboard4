@@ -599,22 +599,27 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth: 
 
                         {/* Chart content */}
                         <div className="flex flex-col items-center w-full">
-                          <div className="flex flex-row items-end justify-start h-[320px] gap-5" style={{ marginLeft: '-100px' }}>
-                            {row.map((yearData) => (
+                          <div className="flex flex-row items-end justify-start gap-5" style={{ marginLeft: '-100px', minHeight: '320px' }}>
+                            {row.map((yearData) => {
+                              const yearWidth = barWidth * yearData.sections.length + barGap * (yearData.sections.length - 1);
+                              const hoverBoxWidth = yearWidth + 26;
+                              const hoverBoxLeft = -13;
+
+                              return (
                               <div
                                 key={yearData.year}
                                 className="flex flex-col items-center h-full cursor-pointer group"
-                                style={{ minWidth: `${barWidth * yearData.sections.length + barGap * (yearData.sections.length - 1)}px`, position: 'relative' }}
+                                style={{ minWidth: `${yearWidth}px`, position: 'relative' }}
                                 onClick={(e) => handleBarClick(e, yearData)}
                               >
                                 <div
                                   className="rounded-lg"
                                   style={{
                                     position: 'absolute',
-                                    left: -13,
+                                    left: hoverBoxLeft,
                                     top: -25,
-                                    width: '120%',
-                                    height: '344px',
+                                    width: `${hoverBoxWidth}px`,
+                                    height: 'calc(100% + 30px)',
                                     background: 'transparent',
                                     border: hoveredBar === yearData.year ? '2px solid #ffffffff' : '2px solid transparent',
                                     boxSizing: 'border-box',
@@ -705,11 +710,11 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth: 
                                   onMouseLeave={() => setHoveredBar(null)}
                                 >
                                   <span className="block text-xs font-medium text-center group-hover:underline group-hover:text-blue-700 transition">{yearData.year}</span>
-                                  <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full" style={{ height: '45px' }}>
+                                  <div className="flex flex-col items-center text-[11px] text-muted-foreground w-full" style={{ paddingBottom: '5px' }}>
                                     <span
                                       style={{
                                         display: 'block',
-                                        maxWidth: `${barWidth * yearData.sections.length + barGap * (yearData.sections.length - 1)}px`,
+                                        maxWidth: `${yearWidth}px`,
                                         width: '100%',
                                         wordBreak: 'break-word',
                                         whiteSpace: 'pre-line',
@@ -726,7 +731,8 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth: 
                                   </div>
                                 </div>
                               </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         </div>
                       </div>
