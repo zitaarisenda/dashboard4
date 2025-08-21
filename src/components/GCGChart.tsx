@@ -355,7 +355,7 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
   );
 };
 
-export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, barGap, chartMode = 'aspek', setChartMode }) => {
+export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth: propBarWidth, barGap: propBarGap, chartMode = 'aspek', setChartMode }) => {
   const [hovered, setHovered] = React.useState<{year:number, section:string}|null>(null);
   const [hoveredBar, setHoveredBar] = React.useState<number|null>(null);
   const [selectedYear, setSelectedYear] = React.useState<number|null>(null);
@@ -389,9 +389,23 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
     window.addEventListener('gcgBackToAspek', handleBack);
     return () => window.removeEventListener('gcgBackToAspek', handleBack);
   }, []);
-  // Default bar width & gap
-  const defaultBarWidth = 18;
-  const defaultBarGap = 4;
+  
+  // Default bar width & gap, can be overridden by props
+  let barWidth = propBarWidth ?? 18;
+  let barGap = propBarGap ?? 4;
+
+  // Jika rentang tahun 1-5, buat bar lebih lebar
+  const numberOfYears = yearFilter ? yearFilter.end - yearFilter.start + 1 : 0;
+  if (chartMode === 'aspek' && numberOfYears > 0 && numberOfYears <= 5) {
+    // Semakin sedikit tahun, semakin lebar barnya
+    if (numberOfYears <= 2) {
+      barWidth = 40;
+      barGap = 10;
+    } else { // 3 to 5 years
+      barWidth = 30;
+      barGap = 8;
+    }
+  }
 
   if (!data || data.length === 0) {
     return (
@@ -590,7 +604,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                               <div
                                 key={yearData.year}
                                 className="flex flex-col items-center h-full cursor-pointer group"
-                                style={{ minWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px`, position: 'relative' }}
+                                style={{ minWidth: `${barWidth * yearData.sections.length + barGap * (yearData.sections.length - 1)}px`, position: 'relative' }}
                                 onClick={(e) => handleBarClick(e, yearData)}
                               >
                                 <div
@@ -612,7 +626,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                 />
                                 <div
                                   className="relative w-full h-[240px] transition group-hover:scale-[1.03]"
-                                  style={{ gap: `${barGap ?? defaultBarGap}px`, zIndex: 2, top: CHART_VERTICAL_PADDING }}
+                                  style={{ gap: `${barGap}px`, zIndex: 2, top: CHART_VERTICAL_PADDING }}
                                   onMouseEnter={() => setHoveredBar(yearData.year)}
                                   onMouseLeave={() => setHoveredBar(null)}
                                 >
@@ -626,7 +640,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                     const barY = capaian >= 0 ? barTopY : zeroY;
 
                                     const capaianLabel = String(Math.round(section.capaian));
-                                    const barX = (yearData.sections.length - 1 - sectionIdx) * ((barWidth ?? defaultBarWidth) + (barGap ?? defaultBarGap));
+                                    const barX = (yearData.sections.length - 1 - sectionIdx) * (barWidth + barGap);
                                     
                                     return (
                                       <div
@@ -634,7 +648,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                         style={{
                                           position: 'absolute',
                                           left: barX,
-                                          width: `${barWidth ?? defaultBarWidth}px`,
+                                          width: `${barWidth}px`,
                                           height: `${chartHeight}px`,
                                           cursor: 'pointer',
                                           transition: 'transform 0.2s ease-out',
@@ -695,7 +709,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth, 
                                     <span
                                       style={{
                                         display: 'block',
-                                        maxWidth: `${(barWidth ?? defaultBarWidth) * yearData.sections.length + (barGap ?? defaultBarGap) * (yearData.sections.length - 1)}px`,
+                                        maxWidth: `${barWidth * yearData.sections.length + barGap * (yearData.sections.length - 1)}px`,
                                         width: '100%',
                                         wordBreak: 'break-word',
                                         whiteSpace: 'pre-line',
