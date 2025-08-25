@@ -133,14 +133,14 @@ const YearlyScoreChart: React.FC<YearlyScoreChartProps> = ({ data, allYears, yea
         <div className="flex flex-row items-center justify-center gap-2 mb-4">
           {setChartMode && (
             <div className="flex items-center space-x-2 mr-4">
-              <Label htmlFor="chart-mode" className="text-xs">Capaian Aspek</Label>
+              <Label htmlFor="chart-mode" className="text-sm">Capaian Aspek</Label>
               <Switch
                 id="chart-mode"
                 checked={chartMode === 'tahun'}
                 onCheckedChange={(checked) => setChartMode(checked ? 'tahun' : 'aspek')}
                 className="h-4 w-7"
               />
-              <Label htmlFor="chart-mode" className="text-xs">Skor Tahunan</Label>
+              <Label htmlFor="chart-mode" className="text-sm">Skor Tahunan</Label>
             </div>
           )}
           <span className="text-sm text-gray-600">Filter Tahun:</span>
@@ -466,14 +466,14 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth: 
           <div className="flex flex-row items-center justify-center gap-2 mb-4">
             {setChartMode && (
               <div className="flex items-center space-x-2 mr-4">
-                <Label htmlFor="chart-mode" className="text-xs">Capaian Aspek</Label>
+                <Label htmlFor="chart-mode" className="text-sm">Capaian Aspek</Label>
                 <Switch
                   id="chart-mode"
                   checked={chartMode === 'tahun'}
                   onCheckedChange={(checked) => setChartMode(checked ? 'tahun' : 'aspek')}
                   className="h-4 w-7"
                 />
-                <Label htmlFor="chart-mode" className="text-xs">Skor Tahunan</Label>
+                <Label htmlFor="chart-mode" className="text-sm">Skor Tahunan</Label>
               </div>
             )}
             <span className="text-sm text-gray-600">Filter Tahun:</span>
@@ -599,7 +599,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth: 
 
                         {/* Chart content */}
                         <div className="flex flex-col items-center w-full">
-                          <div className="flex flex-row items-end justify-start gap-5" style={{ marginLeft: '-100px', minHeight: '320px' }}>
+                          <div className="flex flex-row items-baseline justify-start gap-5" style={{ marginLeft: '-100px', minHeight: '320px' }}>
                             {row.map((yearData) => {
                               const yearWidth = barWidth * yearData.sections.length + barGap * (yearData.sections.length - 1);
                               const hoverBoxWidth = yearWidth + 26;
@@ -617,9 +617,9 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth: 
                                   style={{
                                     position: 'absolute',
                                     left: hoverBoxLeft,
-                                    top: -25,
+                                    top: -15,
                                     width: `${hoverBoxWidth}px`,
-                                    height: 'calc(100% + 30px)',
+                                    height: 'calc(100% + 18px)',
                                     background: 'transparent',
                                     border: hoveredBar === yearData.year ? '2px solid #ffffffff' : '2px solid transparent',
                                     boxSizing: 'border-box',
@@ -744,7 +744,7 @@ export const GCGChart: React.FC<GCGChartProps> = ({ data, onBarClick, barWidth: 
           </div>
 
           {/* Area deskripsi aspek split 3 kolom: kiri, tengah, kanan (tabel kosong) */}
-          <div className="mt-7 pl-11 pr-11 w-full rounded-lg pt-3">
+          <div className="mt-7 pl-11 pr-11 w-full rounded-lg pt-2">
             <div className="flex flex-row w-full gap-0">
               {/* Kiri: semua DonutChart aspek I-VI, 2/5 width */}
               <div className="basis-[40%] flex flex-col gap-2 items-end pr-0 bg-blue-50/10">
